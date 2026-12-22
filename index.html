@@ -259,8 +259,9 @@ function buildPlan(){
     if(left>=15)push('flex',t,Math.min(Math.max(15,rem(t)),45,left),t.postponed?`Postponed ${pl(t.postponed,'time')}. It goes first among flexible work until it is done.`:'There is room for it today.');
     else cut.push(t)});
   let cur=start,run=0;
-  items.forEach(it=>{it.s=cur;it.e=cur+it.min;cur=it.e;run+=it.min;
-    if(run>=50){it.brk=S.settings.breakMin;cur+=S.settings.breakMin;run=0}});
+  items.forEach((it,i)=>{it.s=cur;it.e=cur+it.min;cur=it.e;run+=it.min;
+    /* a break only makes sense if more work follows it */
+    if(run>=50&&i<items.length-1){it.brk=S.settings.breakMin;cur+=S.settings.breakMin;run=0}});
   const ids=items.filter(i=>i.t).map(i=>i.t.id);
   if(S.lastPlan.date===t0)S.lastPlan.ids=[...new Set([...S.lastPlan.ids,...ids])];else S.lastPlan={date:t0,ids};
   return{items,cut,budget,cap,logged,over:Math.max(0,core-budget),start,endAt:cur,de,planned:items.reduce((a,i)=>a+i.min,0)};

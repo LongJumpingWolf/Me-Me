@@ -21,6 +21,12 @@ let bad=0;const t=(n,c,d)=>{console.log((c?'ok   ':'FAIL ')+n+(d!==undefined&&d!
     t('"sample data" loads tickets, flagged as sample',await ev(`S.tasks.length>5&&S.demo===true&&S.tasks.every(t=>t.demo)`));
 
 
+    /* ---- the plan's last row is work, and rows never poke out of the rounded card ---- */
+    await ev("view='today';render()");
+    t('the plan never ends on a break band',await ev("(()=>{const l=document.querySelector('.plan>li:last-child');return !!l&&!l.classList.contains('brk')})()"));
+    t('plan rows are clipped to the card corners',await ev("(()=>{const p=document.querySelector('.plan'),cs=getComputedStyle(p);return cs.overflow==='hidden'&&parseFloat(cs.borderBottomLeftRadius)>0})()"));
+    t('no plan row extends past the card edge',await ev("(()=>{const c=document.querySelector('.plan').closest('.card').getBoundingClientRect();return [...document.querySelectorAll('.plan>li')].every(r=>{const b=r.getBoundingClientRect();return b.left>=c.left-1&&b.right<=c.right+1&&b.bottom<=c.bottom+1})})()"));
+
     /* ---- every view renders cleanly at desktop and phone width ---- */
     for(const [w,h,m] of [[1280,800,false],[390,844,true],[360,740,true]]){
       await b.size(w,h,m);
