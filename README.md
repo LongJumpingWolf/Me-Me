@@ -6,6 +6,7 @@ A study planner for timetables that never survive contact with real life. The sc
 - **Three priorities**: *Must today* stays on every plan until finished. *Deadline* work is divided by days left and cannot be postponed. *Flexible* work can slide, and is flagged after repeated postponements.
 - **Board**: a rolling seven-day planner. Drag tickets between days; unscheduled tickets wait in a parking lot.
 - **Focus timer** with resumable sessions, **checklists**, **repeating tickets**, **undo and redo** for everything (Ctrl+Z, or the header buttons on a phone), and a command palette (Ctrl+K).
+- **Schedule many**: add the same tickets across days, weeks, months or years in one go (daily, weekly on chosen days, monthly, yearly, or a list of dates), with skip dates, a live preview and one-tap undo. Up to 10,000 tickets per batch. Future tickets stay off today's plan until their day, and missed ones can be dropped instead of piling up.
 - **Progress** measured against your own past, never against anyone else.
 - **Sync across devices**: end-to-end encrypted. Phone and laptop share one plan; changes merge per ticket, so editing on two devices never loses work.
 - **Installable and offline**: works as an app on phone and desktop, and keeps working with no connection.
@@ -27,13 +28,14 @@ Run `supabase/sync.sql` once in your Supabase SQL editor, then **Settings → Sy
 npm test
 ```
 
-No dependencies to install; it needs Chrome or Edge (set `CHROME=/path/to/chrome` if it is not found). It runs four suites:
+No dependencies to install; it needs Chrome or Edge (set `CHROME=/path/to/chrome` if it is not found). It runs five suites:
 
 | Suite | What it covers |
 |---|---|
 | `tests/static.js` | Files exist, the service worker caches what the page loads, the manifest is valid, nothing third-party is loaded, secrets are ignored |
 | `tests/contrast.js` | WCAG AA contrast for every colour pairing, in light and dark |
 | `tests/e2e.js` | A real headless Chrome: every view at desktop and phone width, creating, undoing and timing tickets, the welcome flow, accessibility (names, labels, focus), offline, headers and CSP |
+| `tests/bulk.js` | Schedule many: the date generator (month-ends, leap years, skips), planner rules, undo, lapse, and 10,000-ticket speed and size |
 | `tests/sync.js` | Two simulated devices against an in-memory stand-in for Supabase: encryption, merge, conflicts, deletions, undo, wrong code, offline |
 
 The test server applies the headers from `vercel.json` (including the Content-Security-Policy), so a change that would break on production fails here first. Tests never contact the real Supabase project.

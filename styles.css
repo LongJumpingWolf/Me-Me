@@ -92,6 +92,8 @@
 /* ---------- 2. Base ---------- */
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* no double-tap zoom anywhere, text fields included; pinch still works */
+*{touch-action:manipulation}
 body{background:var(--bg);color:var(--ink);font:400 var(--fs-md)/1.5 var(--font);letter-spacing:-.005em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-weight:600;letter-spacing:-.03em}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;letter-spacing:inherit}
@@ -508,6 +510,7 @@ main>*{max-width:1080px;margin-inline:auto}
 @media (pointer:coarse){
   .btn{min-height:40px}.btn.sm{min-height:36px}.btn.icon{min-width:40px}
   input,select{height:44px}
+  input,select,textarea{font-size:16px}
   .seg button{height:40px}
 }
 

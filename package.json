@@ -4,6 +4,6 @@
   "private": true,
   "description": "A study planner that rebuilds your day around what actually happened.",
   "scripts": {
-    "test": "node tests/static.js && node tests/contrast.js && node tests/e2e.js && node tests/sync.js"
+    "test": "node tests/static.js && node tests/contrast.js && node tests/e2e.js && node tests/sync.js && node tests/bulk.js"
   }
 }
