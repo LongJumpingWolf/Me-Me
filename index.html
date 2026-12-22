@@ -932,12 +932,9 @@ const ACTIONS=()=>[
  {g:'Go to',t:'Today',i:'today',run:()=>{view='today'}},
  {g:'Go to',t:'Upcoming',i:'up',run:()=>{view='upcoming'}},
  {g:'Go to',t:'Board',i:'board',run:()=>{view='board'}},
- {g:'Go to',t:'Review',i:'review',run:()=>{view='review'}},
  {g:'Go to',t:'Progress',i:'chart',run:()=>{view='progress'}},
  {g:'Go to',t:'Settings',i:'cog',run:()=>{view='settings'}},
  {g:'Create',t:'New ticket',i:'plus',s:'N',run:()=>{setTimeout(openModal,0)}},
- {g:'Create',t:'Add review cards',i:'plus',run:()=>{setTimeout(openCards,0)}},
- {g:'Do',t:'Start review session',i:'review',run:()=>{const q=dueTopics().map(t=>t.id);if(!q.length)return toast('Nothing is due.');sess={q,total:q.length,show:false,n:0};view='review'}},
  {g:'Do',t:UNDO.length?`Undo: ${UNDO[UNDO.length-1].label}`:'Undo',i:'undo',s:CMD+'+Z',run:()=>setTimeout(undo,0)},
  {g:'Do',t:REDO.length?`Redo: ${REDO[REDO.length-1].label}`:'Redo',i:'redo',s:CMD+'+⇧+Z',run:()=>setTimeout(redo,0)},
  {g:'Do',t:'Low-energy day',i:'clock',run:()=>{snap('Low-energy toggled');S.day.bad=!S.day.bad}},
@@ -955,9 +952,7 @@ function palItems(){
   }).sort((a,b)=>(a.status==='done')-(b.status==='done'))
     .slice(0,q?10:5)
     .map(t=>({g:'Tickets',t:t.title,i:'board',s:`${subj(t.subject).name} · ${TIER[t.tier]}${t.status==='done'?' · done':''}`,run:()=>setTimeout(()=>openModal(t.id),0)}));
-  const cards=q?S.topics.filter(t=>t.title.toLowerCase().includes(q)).slice(0,5)
-    .map(t=>({g:'Cards',t:t.title,i:'review',s:`${t.interval}d`,run:()=>setTimeout(()=>openCard(t.id),0)})):[];
-  return [...tasks,...acts,...cards];
+  return [...tasks,...acts];
 }
 function drawPal(){
   const items=palItems();pal.items=items;
