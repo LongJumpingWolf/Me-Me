@@ -396,6 +396,49 @@ tbody tr:hover{background:var(--surface-2)}
 .date-card{touch-action:none}
 .date-drag-ghost{position:fixed;left:0;top:0;z-index:120;pointer-events:none;padding:9px 12px;border:1px solid color-mix(in srgb,var(--ring) 55%,var(--line));border-radius:9px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.2);max-width:min(260px,70vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;will-change:transform}
 
+
+/* Final layout hardening: editor controls align and keep a real right gutter */
+#modal{padding:12px;overflow-x:hidden;overflow-y:auto;box-sizing:border-box}
+#modal .mbox{width:100%;max-width:520px;min-width:0;margin-inline:auto;box-sizing:border-box}
+#modal .mbox .bd{width:100%;min-width:0;padding:18px 20px 20px;overflow-x:hidden;overflow-y:auto}
+#modal .mbox .fld{width:100%;min-width:0}
+#modal .mbox .fld>input:not([type=checkbox]),
+#modal .mbox .fld>select,
+#modal .mbox .fld>textarea,
+#modal .mbox .row2 input,
+#modal .mbox .row2 select{
+  display:block;width:100%;max-width:100%;min-width:0;min-height:38px;
+  padding:8px 11px;border:1px solid var(--line-2);border-radius:8px;
+  font:inherit;font-size:13.5px;line-height:1.35;box-sizing:border-box;
+}
+#modal .mbox .fld>textarea{min-height:64px;resize:vertical}
+#modal .mbox .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;width:100%}
+#modal .mbox .seg{width:100%;min-width:0;grid-auto-flow:unset;grid-template-columns:repeat(3,minmax(0,1fr))}
+#modal .mbox .seg[style*="repeat(4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+#modal .mbox .seg button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#modal .mbox footer{width:100%;min-width:0;padding:12px 16px;gap:7px;flex-wrap:wrap}
+#modal .mbox footer .sp{display:block;flex:1 1 10px}
+#modal .mbox footer .btn{min-width:0}
+@media(max-width:480px){
+  #modal{padding:10px}
+  #modal .mbox .bd{padding:15px 16px 18px}
+  #modal .mbox .row2{grid-template-columns:minmax(0,1fr);gap:0}
+  #modal .mbox footer{padding:10px 12px}
+  #modal .mbox footer .sp{display:none}
+  #modal .mbox footer .btn{flex:1 1 auto;justify-content:center}
+}
+/* Fullscreen timer must always disappear cleanly after stop */
+#timer.focus-mode:not(.on){display:none!important}
+#timer.focus-mode{overflow:auto;overscroll-behavior:contain}
+.focus-center{min-height:0;max-height:calc(100dvh - 74px);overflow:auto;justify-content:center;padding:clamp(20px,5vh,56px) 0}
+@media(max-height:620px){
+  .focus-center{padding:12px 0;justify-content:flex-start}
+  .focus-task{margin-top:12px}
+  .focus-clock{font-size:clamp(54px,12vh,92px);margin:12px 0 6px}
+  .focus-actions{margin-top:18px}
+  .focus-hint{margin-top:14px}
+}
+
 </style>
 </head>
 <body>
@@ -742,10 +785,10 @@ function stopTimer(re=true,quiet=false){
   const delta=Math.max(0,total-base),m=Math.round(delta/6e4);
   if(t){t.timerElapsedMs=total;if(m>0&&!quiet){snap(`Logged ${m}m on “${t.title}”`);logTime(t,m);toast(`${m} min logged against “${t.title}”.`,{label:'Undo',a:'undo'})}
     else if(m>0)logTime(t,m)}
-  S.timer=null;save();paintTimer();if(re)render();
+  S.timer=null;focusOpen=false;save();paintTimer();if(re)render();
 }
 function paintTimer(){
-  const el=$('#timer');if(!S||!S.timer){el.classList.remove('on');el.innerHTML='';return}
+  const el=$('#timer');if(!S||!S.timer){el.classList.remove('on','focus-mode');el.innerHTML='';return}
   const t=S.tasks.find(x=>x.id===S.timer.id),s=Math.floor(((S.timer.baseMs||0)+Date.now()-S.timer.start)/1000);
   el.classList.add('on');el.classList.toggle('focus-mode',focusOpen);
   el.innerHTML=focusOpen?`<div class="focus-top"><span class="mark"><span>M</span><b>Me&amp;Me</b></span><button class="btn" data-a="focusback">Back to board</button></div>
