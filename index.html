@@ -409,7 +409,7 @@ function seedDemo(){
 }
 function migrate(){
   S.settings={...fresh().settings,...S.settings};
-  S.tasks.forEach(t=>{t.steps=t.steps||[];t.repeat=t.repeat||null;t.sessions=t.sessions||[]});
+  S.tasks.forEach(t=>{t.steps=t.steps||[];t.repeat=t.repeat||null;t.sessions=t.sessions||[];t.timerElapsedMs=Math.max(0,+t.timerElapsedMs||0)});
   Object.values(S.log).forEach(l=>{l.bySubject=l.bySubject||{}});
   if(!S.subjects.length)S.subjects=[{id:'gen',name:'General',color:HUES[0]}];
   S.v=2;
@@ -484,7 +484,8 @@ function reopen(id){
   snap(`Reopened “${t.title}”`);
   if(t.doneAt&&S.log[t.doneAt])S.log[t.doneAt].done=Math.max(0,S.log[t.doneAt].done-1);
   t.status=t.logged>0?'doing':'queue';t.doneAt=null;
-  save();render();toast('Reopened.',{label:'Undo',a:'undo'});
+  if(t.timerElapsedMs>0){if(S.timer)stopTimer(false);S.timer={id,start:Date.now(),baseMs:t.timerElapsedMs}}
+  save();render();toast(t.timerElapsedMs>0?'Reopened. Focus timer resumed.':'Reopened.',{label:'Undo',a:'undo'});
 }
 function postpone(id){
   const t=S.tasks.find(x=>x.id===id);if(!t)return;
@@ -618,22 +619,23 @@ function toast(m,action){
   e.innerHTML=`<span class="msg">${esc(m)}</span>${action?`<button class="ub" data-a="${action.a}">${esc(action.label)}</button>`:''}`;
   e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),action?7000:4200);
 }
-function startTimer(id){if(S.timer)stopTimer(true);S.timer={id,start:Date.now()};save();paintTimer();render()}
+function startTimer(id){if(S.timer)stopTimer(true);const t=S.tasks.find(x=>x.id===id);S.timer={id,start:Date.now(),baseMs:t?Math.max(0,+t.timerElapsedMs||0):0};save();paintTimer();render()}
 function stopTimer(re=true,quiet=false){
-  if(!S.timer)return;const t=S.tasks.find(x=>x.id===S.timer.id);
-  const m=Math.max(1,Math.round((Date.now()-S.timer.start)/6e4));
-  if(t&&!quiet){snap(`Logged ${m}m on “${t.title}”`);logTime(t,m);toast(`${m} min logged against “${t.title}”.`,{label:'Undo',a:'undo'})}
-  else if(t)logTime(t,m);
+  if(!S.timer)return;const timer=S.timer,t=S.tasks.find(x=>x.id===timer.id);
+  const base=Math.max(0,+timer.baseMs||0),total=base+Math.max(0,Date.now()-timer.start);
+  const delta=Math.max(0,total-base),m=Math.round(delta/6e4);
+  if(t){t.timerElapsedMs=total;if(m>0&&!quiet){snap(`Logged ${m}m on “${t.title}”`);logTime(t,m);toast(`${m} min logged against “${t.title}”.`,{label:'Undo',a:'undo'})}
+    else if(m>0)logTime(t,m)}
   S.timer=null;save();paintTimer();if(re)render();
 }
 function paintTimer(){
   const el=$('#timer');if(!S||!S.timer){el.classList.remove('on');return}
-  const t=S.tasks.find(x=>x.id===S.timer.id),s=Math.floor((Date.now()-S.timer.start)/1000);
+  const t=S.tasks.find(x=>x.id===S.timer.id),s=Math.floor(((S.timer.baseMs||0)+Date.now()-S.timer.start)/1000);
   el.classList.add('on');
   el.innerHTML=`<span class="pulse"></span><span class="nm">${esc(t?t.title:'Focus')}</span><span class="el">${pad(Math.floor(s/60))}:${pad(s%60)}</span>
   <button class="btn sm" data-a="tstop">Stop</button><button class="btn sm pri" data-a="tdone">${ic('check',13)} Done</button>`;
 }
-setInterval(()=>{if(S&&S.timer){const b=$('#timer .el');if(b){const s=Math.floor((Date.now()-S.timer.start)/1000);b.textContent=`${pad(Math.floor(s/60))}:${pad(s%60)}`}}},1000);
+setInterval(()=>{if(S&&S.timer){const b=$('#timer .el');if(b){const s=Math.floor(((S.timer.baseMs||0)+Date.now()-S.timer.start)/1000);b.textContent=`${pad(Math.floor(s/60))}:${pad(s%60)}`}}},1000);
 
 /* ===================== command palette ===================== */
 const ACTIONS=()=>[
