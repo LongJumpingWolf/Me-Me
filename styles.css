@@ -173,7 +173,7 @@ input[type=time],input[type=number],input[type=date]{font-family:var(--mono);fon
 .rail{display:flex;flex-direction:column;align-items:center;position:sticky;top:0;height:100vh;padding:var(--s4) 0;background:color-mix(in srgb,var(--bg) 94%,#000);border-right:1px solid var(--line);gap:var(--s2)}
 .mark{display:flex;align-items:center;justify-content:center;padding:0 0 var(--s3)}
 .mark b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.mark svg{width:36px;height:36px;border-radius:10px;box-shadow:0 0 16px var(--glow)}
+.mark svg{width:36px;height:36px;border-radius:22.5%;box-shadow:0 0 16px var(--glow)}
 .srch{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r3);color:var(--ink-3);transition:background-color .12s,color .12s}
 .srch span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .srch:hover{background:var(--hover);color:var(--ink)}

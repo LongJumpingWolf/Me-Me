@@ -5,7 +5,7 @@
  * Bump VERSION whenever you deploy a change so old caches are dropped.
  * Keep ASSETS in step with the files index.html loads; tests/static.js fails if they drift.
  */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = 'meandme-' + VERSION;
 const ASSETS = [
   './',

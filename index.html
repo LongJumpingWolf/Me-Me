@@ -92,7 +92,7 @@ function dayBar(p){
   const hours=[];for(let h=Math.ceil(ds/60);h*60<=de;h+=3)hours.push(pad(h));
   return '<div class="dbar" role="img" aria-label="Today from '+fmtT(ds)+' to '+fmtT(de)+' with '+pl(p.items.length,'planned block')+'"><div class="past" style="width:'+x(nowM)+'%"></div>'+blocks+'<div class="now" style="left:'+x(nowM)+'%"></div></div><div class="hrs">'+hours.map(h=>'<span>'+h+'</span>').join('')+'</div>';
 }
-const BRAND=`<span class="mark"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="var(--acc)"/><path d="M6.6 17V7.4l5.4 6.2 5.4-6.2V17" fill="none" stroke="var(--acc-ink)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Me&amp;Me</b></span>`;
+const BRAND=`<span class="mark"><svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14.4" fill="var(--acc)"/><g transform="translate(32 32) scale(.94) translate(-32 -32)"><g transform="translate(1.5,0)" fill="none" stroke="var(--acc-ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><polyline points="14,48 14,32 29,44" opacity=".42"/><polyline points="29,44 47,16 47,48"/></g></g></svg><b>Me&amp;Me</b></span>`;
 const ic=(n,s=15)=>`<svg viewBox="0 0 ${n==='cog'?24:16} ${n==='cog'?24:16}" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${n==='cog'?1.8:1.35}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]||''}</svg>`;
 const I=(text,title='')=>`<button class="i" data-a="info" data-t="${esc(title)}" data-x="${esc(text)}" aria-label="More information" aria-expanded="false">${ic('info',14)}</button>`;
 

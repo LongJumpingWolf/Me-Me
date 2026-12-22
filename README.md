@@ -56,6 +56,7 @@ sw.js                   offline cache and notification handling
 manifest.webmanifest    install metadata and shortcuts
 supabase-config.js      public Supabase URL + anon key
 supabase/               sync.sql and live-progress.sql
-icons/                  app icons
+icons/                  app icons and the brand kit (icons/brand: the Rising mark)
+tools/                  make-icons.js regenerates every icon from the one mark
 tests/                  static, contrast, browser and sync tests (no dependencies)
 ```
