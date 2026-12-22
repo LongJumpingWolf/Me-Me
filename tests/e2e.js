@@ -1,0 +1,83 @@
+// End-to-end tests in a real headless Chrome, against a local server that applies vercel.json headers.
+// Run: node tests/e2e.js        (set CHROME=/path/to/chrome if it is not found automatically)
+const {launch}=require('./lib/browser.js'),{start}=require('./lib/server.js');
+let bad=0;const t=(n,c,d)=>{console.log((c?'ok   ':'FAIL ')+n+(d!==undefined&&d!==''?'  '+d:''));if(!c)bad++};
+
+(async()=>{
+  const {srv,base}=await start();const b=await launch();const ev=x=>b.eval(x);
+  try{
+    /* ---- boot, CSP, rendering ---- */
+    await b.send('Network.enable');await b.size(1280,800);await b.goto(base+'/');
+    t('app renders text, not source code',await ev(`(()=>{const x=document.querySelector('#root').innerText;return x.length>100&&!x.includes('function v')&&!x.includes('\${')})()`));
+    t('no console errors or CSP violations on boot',b.logs.length===0,JSON.stringify(b.logs));
+    t('boots to Today',await ev(`view`)==='today');
+
+    /* ---- every view renders cleanly at desktop and phone width ---- */
+    for(const [w,h,m] of [[1280,800,false],[390,844,true]]){
+      await b.size(w,h,m);
+      for(const v of ['today','upcoming','board','progress','settings']){
+        await ev(`view='${v}';render()`);await b.wait(120);
+        const o=await ev(`({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,txt:document.querySelector('#root').innerText})`);
+        t(`${v} @${w}px renders, no sideways scroll`,o.sw<=o.cw&&o.txt.length>50&&!o.txt.includes('${'),o.sw>o.cw?`${o.sw}>${o.cw}`:'');
+      }
+    }
+    t('no errors while rendering views',b.logs.length===0,JSON.stringify(b.logs));
+    await b.size(1280,800);
+
+    /* ---- creating, undoing, completing, timing ---- */
+    await ev(`view='today';render()`);
+    const n0=await ev(`S.tasks.length`);
+    await b.click('[data-a=new]');await b.wait(150);
+    t('new-ticket modal opens',await ev(`document.querySelector('#modal').classList.contains('on')`));
+    await ev(`document.querySelector('#m_t').value='Test ticket <b>x</b>';document.querySelector('#m_e').value='25'`);
+    await b.click('[data-a=savetask]');await b.wait(150);
+    t('saving a ticket works',await ev(`S.tasks.length`)===n0+1,b.logs.join(' '));
+    t('ticket titles are escaped in the page',!(await ev(`document.body.innerHTML.includes('<b>x</b>')`)));
+    await ev(`undo()`);t('undo removes the ticket',await ev(`S.tasks.length`)===n0);
+    await ev(`redo()`);t('redo restores it',await ev(`S.tasks.length`)===n0+1);
+    const id=await ev(`S.tasks.find(x=>x.title.startsWith('Test ticket')).id`);
+    const st=()=>ev(`S.tasks.find(x=>x.id===${JSON.stringify(id)}).status`);
+    await ev(`complete(${JSON.stringify(id)})`);t('finishing a ticket marks it done',await st()==='done');
+    await ev(`undo()`);t('undo reopens it',await st()!=='done');
+    await ev(`startTimer(${JSON.stringify(id)})`);t('timer starts',await ev(`!!S.timer`));
+    await ev(`stopTimer()`);t('timer stops',await ev(`!S.timer`));
+    await ev(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'k',ctrlKey:true}))`);await b.wait(150);
+    t('command palette opens with Ctrl+K',await ev(`!!pal`));
+    await ev(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))`);
+    await b.click('button.i');await b.wait(150);
+    t('info (i) popover opens',await ev(`document.querySelector('#pop').innerHTML.length>10`));
+
+    /* ---- service worker, offline, installability ---- */
+    await b.goto(base+'/');await b.wait(1800);
+    t('service worker active',await ev(`navigator.serviceWorker.getRegistration().then(r=>!!(r&&r.active))`));
+    t('app shell is precached',await ev(`caches.keys().then(async k=>(await (await caches.open(k[0])).keys()).length)`)>=8);
+    await b.send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+    await b.goto(base+'/');await b.wait(700);
+    t('loads fully offline',await ev(`document.querySelector('#root').innerText.length>100`));
+    await b.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+    await b.goto(base+'/?view=progress');t('?view= shortcut opens that view',await ev(`view`)==='progress');
+    await b.goto(base+'/?view=new');await b.wait(250);t('?view=new opens the ticket modal',await ev(`document.querySelector('#modal').classList.contains('on')`));
+
+    /* ---- data safety ---- */
+    await ev(`localStorage.setItem('meandme_v1','{not json')`);await b.goto(base+'/');
+    t('unreadable data is preserved, not overwritten',await ev(`localStorage.getItem('meandme_v1_unreadable')==='{not json'`));
+    await ev(`localStorage.clear()`);await b.goto(base+'/');
+    await ev(`(()=>{const d=JSON.parse(localStorage.getItem('meandme_v1'));d.tasks.push({...d.tasks[0],id:'zz9',title:'From another tab',no:9999});dispatchEvent(new StorageEvent('storage',{key:'meandme_v1',newValue:JSON.stringify(d)}))})()`);
+    t('edits from another tab are picked up',await ev(`S.tasks.some(x=>x.id==='zz9')`));
+
+    /* ---- shared live view must never run payload as code ---- */
+    await b.goto(base+'/');
+    await ev(`window.shareRpc=async()=>({payload:{n:'<img src=x onerror=window.__xss=1>',subjects:[{id:'a',n:'<b>Sub</b>',color:'#f00'}],history:[{d:'2026-12-20',min:90,done:2,bySubject:{a:90}}],t:[{id:'1',k:'<script>window.__xss=2<\\/script>Task',s:'doing',p:'must',e:60,logged:30,d:'2026-12-25',subject:'a'}]},updated_at:new Date().toISOString()})`);
+    await ev(`loadLiveShare('x')`);await b.wait(400);
+    t('live view renders',await ev(`document.body.innerText.includes('progress')`));
+    t('payload cannot execute script',await ev(`window.__xss===undefined`));
+    t('payload is shown as plain text',await ev(`document.body.innerText.includes('<img src=x')`));
+
+    /* ---- production headers ---- */
+    const h=await (await fetch(base+'/')).headers,sw=await fetch(base+'/sw.js');
+    t('CSP header present',/default-src 'self'/.test(h.get('content-security-policy')||''));
+    t('service worker is never cached',/no-store|no-cache/.test(sw.headers.get('cache-control')||''));
+    t('clickjacking blocked',h.get('x-frame-options')==='DENY');
+  }catch(e){console.log('FAIL '+(e.stack||e.message));bad++}
+  finally{console.log(bad?'\nFAILURES: '+bad:'\nE2E CHECKS PASS');b.close();srv.close();process.exit(bad?1:0)}
+})();

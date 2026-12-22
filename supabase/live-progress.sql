@@ -30,6 +30,11 @@ begin
     return false;
   end if;
 
+  -- The anon key is public, so cap what one call can store (about 400 KB).
+  if pg_column_size(coalesce(p_payload, '{}'::jsonb)) > 400000 then
+    return false;
+  end if;
+
   insert into public.meandme_progress_shares(token, owner_key_hash, payload, updated_at)
   values (
     p_token,

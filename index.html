@@ -4,9 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Me&amp;Me</title>
-<script src="https://unpkg.com/lucide@latest"></script>
+<meta name="description" content="A study planner that rebuilds your day around what actually happened.">
+<meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0d" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Me&Me">
 <style>
-[data-lucide="settings"]{width:16px;height:16px;display:inline-block;vertical-align:middle;stroke:currentColor;}
 /* ============================================================
    1. Chrome is grayscale. Hue only encodes urgency, subject or data.
    2. Explanations live behind an info button, never on the surface.
@@ -320,9 +327,10 @@ tbody tr:hover{background:var(--surface-2)}
 .sbar .tr{height:10px;background:var(--line);border-radius:3px;overflow:hidden}
 .sbar .tr i{display:block;height:100%;border-radius:3px}
 .sbar .vv{text-align:right;color:var(--ink-3);font-variant-numeric:tabular-nums}
-.heatmap{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px}
+.heatmap{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:4px}
 .heatmap i{display:block;aspect-ratio:1;border-radius:3px;background:var(--line);min-width:0}
 .heatmap i.l1{background:#c8d9f3}.heatmap i.l2{background:#8db5e8}.heatmap i.l3{background:#4f8ed8}.heatmap i.l4{background:#245fae}
+@media(max-width:700px){.heatmap{grid-template-columns:repeat(15,minmax(0,1fr))}}
 @media(max-width:520px){.heatmap{gap:3px}.heatmap i{border-radius:2px}}
 
 #pop{position:fixed;z-index:70;max-width:310px;background:var(--surface);border:1px solid var(--line-2);border-radius:9px;box-shadow:var(--sh-2);padding:12px 13px;font-size:12.5px;line-height:1.55;color:var(--ink-2);display:none}
@@ -608,7 +616,7 @@ const ICO={
   board:'<rect x="2.5" y="3" width="3.6" height="10" rx="1"/><rect x="7.9" y="3" width="3.6" height="7" rx="1"/>',
   review:'<path d="M13.5 8a5.5 5.5 0 1 1-1.7-4"/><path d="M13.5 1.5V4h-2.6"/>',
   chart:'<path d="M2.5 13.5h11"/><rect x="3.5" y="8" width="2.4" height="3.5" rx=".8"/><rect x="7" y="5" width="2.4" height="6.5" rx=".8"/><rect x="10.5" y="2.8" width="2.4" height="8.7" rx=".8"/>',
-  cog:'<path d="M6.7 1.2h2.6l.6 1.9 1 .4 1.8-.8 1.8 1.8-.8 1.8.4 1 .9.7v2.6l-1.9.6-.4 1-1.8.8-1.8-1.8-1 .4-.6 1.9H6.7l-.6-1.9-1-.4-1.8.8-1.8-1.8.8-1.8-.4-1-1.9-.6V7.3l1.9-.6.4-1-.8-1.8 1.8-1.8 1.8.8 1-.4z"/><circle cx="8" cy="8" r="2.2"/>',
+  cog:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   info:'<circle cx="8" cy="8" r="6.2"/><path d="M8 7.3v3.9M8 5.1h.01"/>',
   plus:'<path d="M8 3.4v9.2M3.4 8h9.2"/>',
   check:'<path d="M3.4 8.4l3.1 3.1 6.1-6.6"/>',
@@ -625,47 +633,48 @@ const ICO={
   pen:'<path d="M11.1 2.6l2.3 2.3-8 8-3 .7.7-3z"/>',
   trash:'<path d="M2.8 4.2h10.4M6 4.2V2.8h4v1.4M4.2 4.2l.7 9h6.2l.7-9"/>',
   dup:'<rect x="5.2" y="5.2" width="8" height="8" rx="1.6"/><path d="M10.8 5.2V4.3a1.6 1.6 0 0 0-1.6-1.6H4.3a1.6 1.6 0 0 0-1.6 1.6v4.9a1.6 1.6 0 0 0 1.6 1.6h.9"/>',
+  share:'<circle cx="4" cy="8" r="1.8"/><circle cx="12" cy="3.8" r="1.8"/><circle cx="12" cy="12.2" r="1.8"/><path d="M5.6 7.1l4.8-2.4M5.6 8.9l4.8 2.4"/>',
   sun:'<circle cx="8" cy="8" r="3"/><path d="M8 1.4v1.3M8 13.3v1.3M14.6 8h-1.3M2.7 8H1.4M12.7 3.3l-.9.9M4.2 11.8l-.9.9M12.7 12.7l-.9-.9M4.2 4.2l-.9-.9"/>',
 };
-const ic=(n,s=15)=>n==='cog'?'<i data-lucide="settings" aria-hidden="true"></i>':`<svg viewBox="0 0 16 16" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]||''}</svg>`;
+const ic=(n,s=15)=>`<svg viewBox="0 0 ${n==='cog'?24:16} ${n==='cog'?24:16}" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${n==='cog'?1.8:1.35}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]||''}</svg>`;
 const I=(text,title='')=>`<button class="i" data-a="info" data-t="${esc(title)}" data-x="${esc(text)}" aria-label="More information" aria-expanded="false">${ic('info',14)}</button>`;
 
 /* ===================== explanations ===================== */
 const INFO={
- plan:['How this plan is built','Nothing here is a fixed timetable. Every time you open the app the schedule is recomputed from what is still unfinished and how much of the day is actually left. Order: overdue work first, then must-do, then a daily slice of each deadline, then reviews, then flexible work until capacity runs out. Missing a block never breaks anything, because there is nothing stored to break.'],
+ plan:['How this plan is built','Nothing here is a fixed timetable. Every time you open the app the schedule is recomputed from what is still unfinished and how much of the day is actually left. Order: overdue work first, then must-do, then a daily slice of each deadline, then flexible work until capacity runs out. Missing a block never breaks anything, because there is nothing stored to break.'],
  cap:['Capacity','Your realistic focus minutes per day, set in Settings. The plan never schedules past it. Low-energy mode halves it. If your non-negotiable work alone exceeds capacity you get told, rather than handed an impossible day.'],
  vsy:['You against you','The only comparison that pays. The gap to the top of your class is too wide to close by next week, so measuring against it just costs you today. Measuring against yesterday compounds. You will not notice the day you catch up, because it arrives quietly, on ordinary days like this one.'],
  adjust:['Adjust day','Tell the app what actually happened. Marking time away or a low-energy day rebuilds the plan around the time you really have, instead of leaving you with a schedule you have already failed.'],
  tiers:['The three priorities','MUST TODAY stays on every plan until finished, and is called out if it rolls over. DEADLINE gets remaining work divided by days left, every day, and cannot be postponed. FLEXIBLE can slide to tomorrow, and is called out at two postponements and flagged at three. A fourth state, DO NOW, is applied automatically when a deadline lands today or goes overdue, so you cannot mark everything urgent yourself.'],
  est:['Estimated effort','Total minutes the whole task needs, not how long you want to sit today. The scheduler slices it for you. Logged time is subtracted, so the ticket shrinks as you work.'],
- srs:['Spaced review','Tick this for anything you need to still know in a month. When the ticket is finished it becomes a review card, first revisit tomorrow, then at growing intervals.'],
- sm2:['SM-2 intervals','Each card carries an ease factor and an interval. Grading Good or Easy multiplies the interval by the ease; Again resets it to one day and lowers the ease. Cards return just before the point you would have forgotten them, which is why the review load stays small while the number of topics grows.'],
  postpone:['Postponing','Only flexible work can be postponed. Must-do and deadline tickets cannot, because sliding those is exactly how a timetable dies. If a deadline ticket truly will not fit, shrink its estimate or split it rather than moving it.'],
  undo:['Undo','Every action is reversible, including finishing a ticket, deleting one, grading a card, wiping all data and importing a backup. Press '+CMD+'+Z to step back and '+CMD+'+Shift+Z to step forward. The history holds the last 60 actions for this session and is cleared when you close the tab.'],
  repeat:['Repeating tickets','When you finish a repeating ticket, the next copy is created automatically with a fresh due date and its checklist reset. Use it for anything cyclical: a weekly revision pass, a daily question set, a monthly full-syllabus sweep.'],
  steps:['Checklist','Break a big ticket into steps you can actually start. Progress shows on the card and in the plan. Steps do not affect scheduling; the effort estimate still drives that.'],
- active:['Active days','Days in the last 30 with at least 20 minutes logged, a ticket finished or reviews done. Deliberately not a streak: a streak punishes one bad day by resetting to zero, which is the worst possible response to a bad day.'],
- mastered:['Topics held','Review cards whose interval has grown past 21 days. At that point the material is in long-term memory and costs almost nothing to keep.'],
- recall:['Recall rate','Share of all reviews graded Good or Easy. Somewhere around 85 to 90 percent is healthy. Much higher means your intervals are too short and you are spending time on things you already know.'],
+ active:['Active days','Days in the last 30 with at least 20 minutes logged, or a ticket finished. Deliberately not a streak: a streak punishes one bad day by resetting to zero, which is the worst possible response to a bad day.'],
  week:['Week over week','Focus minutes in the last 7 days against the 7 before. This is your scoreboard. It has one name on it.'],
  chart:['Daily focus minutes','Bars are minutes logged each day. The line is the 7-day average, which is the number that actually matters, because single days are noisy and the average is not.'],
- bysub:['Where the time went','Minutes logged per subject, including time spent in review. The subject you keep avoiding shows up here as a short bar long before it shows up in a result.'],
- upcoming:['Upcoming','A projection, not a plan. For each day ahead it adds up the daily slice of every live deadline plus the review cards already scheduled to come due. Days that are full before they arrive are the ones worth acting on now, while there is still room to move something.'],
+ bysub:['Where the time went','Minutes logged per subject, The subject you keep avoiding shows up here as a short bar long before it shows up in a result.'],
+ upcoming:['Upcoming','A projection, not a plan. For each day ahead it adds up the daily slice of every live deadline, plus any must-do work for today. Days that are full before they arrive are the ones worth acting on now, while there is still room to move something.'],
  storage:['Where your data lives','Everything is stored in this browser only. Nothing is uploaded anywhere. Clearing site data erases it, so export a backup regularly.'],
  sync:['Moving between devices','There is no live sync, because that needs a server. Export a backup on one device and import it on another; importing is undoable, so it is safe to try. A share link is a read-only snapshot anyone can open.'],
  nudge:['Daily nudge','A browser notification at this time listing what is still open. It only fires while this page is open in a tab.'],
  window:['Day window','The earliest and latest the scheduler will place work. It never schedules before now, so opening the app at 3pm plans from 3pm.'],
  brk:['Breaks','Inserted automatically after every 50 minutes of scheduled work.'],
  demo:['Demo data','The app is preloaded with example tickets and two weeks of invented history so the screens are not empty. Clearing it removes all of it and starts you at zero. That is undoable too.'],
+ pwa:['Installing the app','Installed, Me&Me opens in its own window, works with no connection, and keeps your data on this device. On iPhone use Share, then Add to Home Screen. On desktop Chrome or Edge, use the install icon in the address bar.'],
  theme:['Appearance','System follows your operating system setting and changes with it. Light and dark override it for this browser.'],
  arch:['Archive','Tickets finished more than a week ago are folded away so the Done column stays readable. Nothing is deleted and the history still counts them.'],
 };
 
 /* ===================== state ===================== */
 const KEY='meandme_v1';
-let S=null,view='board',focusOpen=false,editBoardMode=false,boardWeekOffset=0,unscheduledOpen=false,suppressDayClick=false,dateTouchDrag=null,dateDragGhost=null,dateActiveDrop=null,datePointerWired=false,filt={subj:'',tier:''},sess=null,blocked=false,attnOpen=false,shareSyncTimer=null,shareRefreshTimer=null,
+let S=null,view='board',focusOpen=false,editBoardMode=false,boardWeekOffset=0,unscheduledOpen=false,suppressDayClick=false,dateTouchDrag=null,dateDragGhost=null,dateActiveDrop=null,datePointerWired=false,filt={subj:'',tier:''},blocked=false,attnOpen=false,shareSyncTimer=null,shareRefreshTimer=null,
     mTier='flex',mSteps=[],mRepeat=null,upOpen='',showArch=false,UNDO=[],REDO=[],pal=null;
-function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){blocked=true;return null}}
+function load(){let raw=null;try{raw=localStorage.getItem(KEY);return raw?JSON.parse(raw):null}catch(e){blocked=true;
+  /* never silently overwrite data we could not read: keep the raw text so it can be recovered */
+  try{if(raw)localStorage.setItem(KEY+'_unreadable',raw)}catch(_){}
+  return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){blocked=true}scheduleShareSync()}
 const HUES=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
 function fresh(){const t=today();return{v:2,seq:1001,start:t,demo:false,
@@ -675,26 +684,20 @@ function fresh(){const t=today();return{v:2,seq:1001,start:t,demo:false,
 function seedDemo(){
   const t=today();S.demo=true;
   S.subjects=[{id:'phy',name:'Physiology',color:HUES[0]},{id:'pha',name:'Pharmacology',color:HUES[2]},{id:'pat',name:'Pathology',color:HUES[1]},{id:'gen',name:'General',color:HUES[6]}];
-  const mk=(title,subject,tier,est,o={})=>S.tasks.push({id:uid(),no:S.seq++,title,subject,tier,status:'queue',est,logged:0,due:null,created:t,postponed:0,notes:'',srs:false,skip:null,lastWorked:null,steps:[],repeat:null,sessions:[],...o});
-  mk('Finish 60 MCQs — Cardiology','pat','must',60,{srs:true,steps:[{id:uid(),text:'Questions 1–30',done:true},{id:uid(),text:'Questions 31–60',done:false},{id:uid(),text:'Log every mistake',done:false}]});
+  const mk=(title,subject,tier,est,o={})=>S.tasks.push({id:uid(),no:S.seq++,title,subject,tier,status:'queue',est,logged:0,due:null,created:t,postponed:0,notes:'',skip:null,lastWorked:null,steps:[],repeat:null,sessions:[],...o});
+  mk('Finish 60 MCQs — Cardiology','pat','must',60,{steps:[{id:uid(),text:'Questions 1–30',done:true},{id:uid(),text:'Questions 31–60',done:false},{id:uid(),text:'Log every mistake',done:false}]});
   mk('Pharmacology unit test prep','pha','deadline',240,{due:addDays(t,4),created:addDays(t,-3),logged:60,sessions:[{d:addDays(t,-2),m:60}]});
   mk('Assignment: renal physiology write-up','phy','deadline',120,{due:addDays(t,1),created:addDays(t,-5),logged:20,sessions:[{d:addDays(t,-4),m:20}]});
-  mk('Revise autonomic drugs table','pha','flex',45,{postponed:3,srs:true});
+  mk('Revise autonomic drugs table','pha','flex',45,{postponed:3});
   mk('Make notes: heart failure','pat','flex',60,{postponed:1});
-  mk('Watch lecture: acid-base','phy','flex',50,{srs:true,status:'doing'});
+  mk('Watch lecture: acid-base','phy','flex',50,{status:'doing'});
   mk('Weekly revision sweep','gen','flex',90,{repeat:{n:1,unit:'week'},due:addDays(t,2)});
   mk('Histology slide review','pat','flex',40,{status:'done',doneAt:addDays(t,-9),logged:40});
-  const tp=(f,b,s,iv,d)=>S.topics.push({id:uid(),title:f,back:b,subject:s,ease:2.5,reps:2,interval:iv,due:addDays(t,d),last:addDays(t,-iv),created:t});
-  tp('Starling forces — which pressure opposes filtration?','Capillary oncotic pressure','phy',6,0);
-  tp('Mechanism behind the ACE-inhibitor cough','Bradykinin accumulation','pha',1,0);
-  tp('Anion gap formula','Na − (Cl + HCO₃)','phy',21,12);
-  tp('Three phases of the cardiac action potential in pacemaker cells','Phase 4 slow depolarisation, phase 0 calcium influx, phase 3 repolarisation','phy',4,3);
-  tp('First-line treatment in anaphylaxis','IM adrenaline 0.5 mg, 1:1000, anterolateral thigh','pha',9,6);
   const subs=['phy','pha','pat'];
   for(let i=14;i>=1;i--){const d=addDays(t,-i);
     const m=i%6===0?0:Math.max(0,Math.round(80+((i*37)%90)-28+(14-i)*7));
     const by={};let left=m;subs.forEach((sx,j)=>{const q=j===subs.length-1?left:Math.round(m*[0.45,0.3,0.25][j]);by[sx]=q;left-=q});
-    S.log[d]={min:m,done:i%3,reviews:(i%4)*4,good:(i%4)*3,bySubject:by}}
+    S.log[d]={min:m,done:i%3,bySubject:by}}
 }
 function migrate(){
   S.settings={...fresh().settings,...S.settings};
@@ -716,20 +719,20 @@ function rollover(){
   S.tasks.forEach(k=>k.skip=null);
   S.day={date:t,blockedUntil:0,bad:false,reminded:false};S.lastPlan={date:t,ids:[]};
 }
-const dayLog=(d=today())=>{const l=S.log[d]||(S.log[d]={min:0,done:0,reviews:0,good:0,bySubject:{}});l.bySubject=l.bySubject||{};return l};
+const dayLog=(d=today())=>{const l=S.log[d]||(S.log[d]={min:0,done:0,bySubject:{}});l.bySubject=l.bySubject||{};return l};
 
 /* ===================== undo ===================== */
 function snap(label){UNDO.push({label,s:JSON.stringify(S)});if(UNDO.length>60)UNDO.shift();REDO=[]}
 function undo(){
   if(!UNDO.length)return toast('Nothing left to undo.');
   const e=UNDO.pop();REDO.push({label:e.label,s:JSON.stringify(S)});
-  S=JSON.parse(e.s);migrate();sess=null;save();applyTheme();render();
+  S=JSON.parse(e.s);migrate();save();applyTheme();render();
   toast('Undone: '+e.label,{label:'Redo',a:'redo'});
 }
 function redo(){
   if(!REDO.length)return toast('Nothing to redo.');
   const e=REDO.pop();UNDO.push({label:e.label,s:JSON.stringify(S)});
-  S=JSON.parse(e.s);migrate();sess=null;save();applyTheme();render();
+  S=JSON.parse(e.s);migrate();save();applyTheme();render();
   toast('Redone: '+e.label,{label:'Undo',a:'undo'});
 }
 
@@ -741,7 +744,7 @@ const TIER={must:'Must today',deadline:'Deadline',flex:'Flexible'};
 const REPU={day:'day',week:'week',month:'month'};
 const isArch=t=>t.status==='done'&&t.doneAt&&dbt(t.doneAt,today())>7;
 const stepsOf=t=>t.steps&&t.steps.length?`${t.steps.filter(s=>s.done).length}/${t.steps.length}`:'';
-function addTask(o){const t={id:uid(),no:S.seq++,title:'',subject:S.subjects[0].id,tier:'flex',status:'queue',est:30,logged:0,due:null,created:today(),postponed:0,notes:'',srs:false,skip:null,lastWorked:null,steps:[],repeat:null,sessions:[],...o};S.tasks.push(t);return t}
+function addTask(o){const t={id:uid(),no:S.seq++,title:'',subject:S.subjects[0].id,tier:'flex',status:'queue',est:30,logged:0,due:null,created:today(),postponed:0,notes:'',skip:null,lastWorked:null,steps:[],repeat:null,sessions:[],...o};S.tasks.push(t);return t}
 function logTime(t,min){
   if(!t||min<=0)return;
   t.logged+=min;t.lastWorked=today();(t.sessions=t.sessions||[]).push({d:today(),m:min});
@@ -758,10 +761,9 @@ function complete(id,quiet){
   if(S.timer&&S.timer.id===id)stopTimer(false,true);
   t.status='done';t.doneAt=today();t.lastWorked=today();dayLog().done++;
   let extra='';
-  if(t.srs){S.topics.push({id:uid(),title:t.title,back:'',subject:t.subject,ease:2.5,reps:0,interval:0,due:addDays(today(),1),last:today(),created:today(),from:t.id});extra=' Added to spaced review.'}
   if(t.repeat){
     const nd=nextDue(t.due||today(),t.repeat);
-    addTask({title:t.title,subject:t.subject,tier:t.tier,est:t.est,due:nd,notes:t.notes,srs:t.srs,repeat:clone(t.repeat),
+    addTask({title:t.title,subject:t.subject,tier:t.tier,est:t.est,due:nd,notes:t.notes,repeat:clone(t.repeat),
       steps:(t.steps||[]).map(s=>({id:uid(),text:s.text,done:false}))});
     extra+=` Next one due ${fmtD(nd)}.`;
   }
@@ -783,14 +785,6 @@ function postpone(id){
   t.postponed++;t.skip=today();t.postponedOn=today();save();render();
   toast(t.postponed>=3?`Postponed ${t.postponed} times. Do ten minutes of it, shrink it, or delete it.`:'Moved to tomorrow.',{label:'Undo',a:'undo'});
 }
-function sm2(t,q){
-  if(q<3){t.reps=0;t.interval=1}
-  else{t.interval=t.reps===0?1:t.reps===1?6:Math.round(t.interval*t.ease);t.reps++}
-  t.ease=Math.max(1.3,t.ease+0.1-(5-q)*(0.08+(5-q)*0.02));
-  t.due=addDays(today(),t.interval);t.last=today();
-}
-const preview=(t,q)=>{const c={...t};sm2(c,q);return c.interval};
-const dueTopics=()=>S.topics.filter(t=>t.due<=today()).sort((a,b)=>a.due<b.due?-1:1);
 
 /* ===================== scheduler ===================== */
 function buildPlan(){
@@ -850,9 +844,7 @@ function insights(p){
         if(el>=1&&done<exp-.2)out.push({l:'danger',h:`Behind on “${t.title}”`,x:`${Math.round(done*100)}% of the work is done but ${Math.round(exp*100)}% of the time is gone. The daily slice has already grown to ${dur(Math.ceil(rem(t)/(dbt(t0,t.due)+1)/5)*5)}, and it grows every day you skip it.`});
         if(rem(t)>(dbt(t0,t.due)+1)*S.settings.capacity)out.push({l:'danger',h:`“${t.title}” cannot fit before its deadline`,x:`${dur(rem(t))} of work remains and at your stated capacity there is not enough time left. Cut the scope or move the date. Pretending it fits only costs you the days in between.`});
       }}});
-  if(p.over>0)out.push({l:'danger',h:`Today is overcommitted by ${dur(p.over)}`,x:'Your must-do and deadline work alone exceeds the time left. Flexible work and reviews have already been dropped. Shrink an estimate, extend the day in Settings, or accept that one of them moves.'});
-  const d=dueTopics().length;
-  if(d>25)out.push({l:'warn',h:`${d} reviews have piled up`,x:'Clear 15 a day rather than resetting the deck. A backlog of cards is still cheaper than relearning the material from scratch.'});
+  if(p.over>0)out.push({l:'danger',h:`Today is overcommitted by ${dur(p.over)}`,x:'Your must-do and deadline work alone exceeds the time left. Flexible work has already been dropped. Shrink an estimate, extend the day in Settings, or accept that one of them moves.'});
   for(let i=1;i<=7;i++){const dd=addDays(t0,i),pj=projectDay(dd);
     if(pj.min>S.settings.capacity*1.15){out.push({l:'warn',h:`${parse(dd).toLocaleDateString(undefined,{weekday:'long'})} is already full`,x:`${dur(pj.min)} of committed work lands on ${fmtD(dd)} against ${dur(S.settings.capacity)} of capacity, and that is before anything flexible. Move something now, while moving it is still cheap.`});break}}
   if(S.day.blockedUntil>nowMin())out.push({l:'info',h:`Marked unavailable until ${fmtT(S.day.blockedUntil)}`,x:'The plan has been rebuilt around it. Nothing was lost, it was simply recomputed from the time you actually have.'});
@@ -870,12 +862,11 @@ function bySubject(n){
 }
 function stats(){
   const w1=sumDays(0,7),w0=sumDays(7,7);let active=0;
-  for(let i=0;i<30;i++){const l=S.log[addDays(today(),-i)];if(l&&(l.min>=20||l.done>0||l.reviews>0))active++}
+  for(let i=0;i<30;i++){const l=S.log[addDays(today(),-i)];if(l&&(l.min>=20||l.done>0))active++}
   const all=Object.values(S.log);
-  const rv=all.reduce((a,l)=>a+(l.reviews||0),0),gd=all.reduce((a,l)=>a+(l.good||0),0);
-  return{w1,w0,active,mastered:S.topics.filter(t=>t.interval>=21).length,
+  return{w1,w0,active,
     totalMin:all.reduce((a,l)=>a+l.min,0),totalDone:all.reduce((a,l)=>a+l.done,0),
-    acc:rv?Math.round(gd/rv*100):null,days:Math.max(1,dbt(S.start,today())+1),
+    days:Math.max(1,dbt(S.start,today())+1),
     delta:w0?Math.round((w1-w0)/w0*100):null};
 }
 const LINES=[
@@ -1033,7 +1024,7 @@ function vUpcoming(){
       <div class="chips">${editBoardMode?r.dues.map(t=>`<span class="date-card ${isBurn(t)?'now':t.tier}" draggable="true" data-date-card="${t.id}" title="Drag to another date">⋮⋮ ${esc(t.title.slice(0,34))}</span>`).join(''):r.dues.map(t=>`<span class="tag ${isBurn(t)?'now':t.tier}">due: ${esc(t.title.slice(0,28))}</span>`).join('')}
         ${r.min>cap?`<span class="tag now">over capacity</span>`:''}
         ${!r.min&&!r.dues.length?'<span style="color:var(--ink-3)">clear</span>':''}</div></div>
-    ${upOpen===r.d?`<div class="updet">${r.items.length||r.cards?`${r.items.map(x=>`<div><span class="dot" style="background:${subj(x.t.subject).color}"></span>${esc(x.t.title)}<span class="sep">·</span><span class="tnum">${dur(x.min)}</span><span class="sep">·</span>${esc(x.why)}</div>`).join('')}${r.cards?`<div>${ic('review',12)} ${pl(r.cards,'review card')}<span class="sep">·</span><span class="tnum">${dur(r.rmin)}</span></div>`:''}`:'<div>Nothing committed. This is where flexible work goes.</div>'}</div>`:''}</li>`}).join('')}
+    ${upOpen===r.d?`<div class="updet">${r.items.length?`${r.items.map(x=>`<div><span class="dot" style="background:${subj(x.t.subject).color}"></span>${esc(x.t.title)}<span class="sep">·</span><span class="tnum">${dur(x.min)}</span><span class="sep">·</span>${esc(x.why)}</div>`).join('')}`:'<div>Nothing committed. This is where flexible work goes.</div>'}</div>`:''}</li>`}).join('')}
   </ul></div>`;
 }
 const i0=d=>{const n=dbt(today(),d);return n===0?'Today':n===1?'Tomorrow':parse(d).toLocaleDateString(undefined,{weekday:'long'})};
@@ -1047,13 +1038,7 @@ function vBoard(){
   const sel=`<select data-c="fs" aria-label="Filter subject" style="width:auto;height:32px;padding:0 8px"><option value="">All subjects</option>${S.subjects.map(s=>`<option value="${s.id}" ${filt.subj===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
   <select data-c="ft" aria-label="Filter priority" style="width:auto;height:32px;padding:0 8px"><option value="">All priorities</option>${Object.entries(TIER).map(([k,v])=>`<option value="${k}" ${filt.tier===k?'selected':''}>${v}</option>`).join('')}</select>
   <button class="btn pri" data-a="new">${ic('plus',14)} New ticket</button>`;
-  const active=S.tasks.filter(t=>t.status==='doing'&&!isArch(t)),queued=S.tasks.filter(t=>t.status==='queue'&&!isArch(t));
-  const todayKey=today(),dayLog=S.log[todayKey]||{},todayTasks=S.tasks.filter(t=>!isArch(t)&&t.status!=='done'&&t.due===todayKey),overdueTasks=S.tasks.filter(t=>!isArch(t)&&t.status!=='done'&&t.due&&t.due<todayKey).sort((a,b)=>(a.due||'').localeCompare(b.due||''));
-  const nextTasks=[...overdueTasks,...todayTasks].slice(0,4),loggedToday=+dayLog.min||0;
-  const overview=`<section class="homebar"><div><div class="home-eyebrow">TODAY · ${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}</div><div class="home-title">Today</div><div class="home-sub">${overdueTasks.length?`${overdueTasks.length} overdue · needs attention`:todayTasks.length?`${todayTasks.length} tasks due today`:active.length?`${active.length} in progress`:'No urgent tasks'}</div></div><div class="home-actions"><button class="btn" data-a="logquick">${ic('clock',14)} Log time</button><button class="btn pri" data-a="new">${ic('plus',14)} Add task</button></div></section>
-    <div class="home-summary"><span><b>${dur(loggedToday)}</b> studied</span><i></i><span><b>${todayTasks.length}</b> due today</span><i></i><span><b class="${overdueTasks.length?'urgent':''}">${overdueTasks.length}</b> overdue</span><i></i><span><b>${active.length}</b> in progress</span></div>
-    ${nextTasks.length?`<section class="home-next"><header><strong>Priority tasks</strong><button class="btn sm quiet" data-a="go" data-v="today">See all ${ic('chev',12)}</button></header>${nextTasks.map(t=>`<div class="home-next-row"><span class="home-next-mark ${t.due<todayKey?'late':''}"></span><div class="home-next-main"><strong>${esc(t.title)}</strong><small>${esc(subj(t.subject).name)} · ${t.due<todayKey?'Overdue · ':''}${t.due?fmtD(t.due):'No due date'}</small></div><button class="btn sm pri" data-a="tstart" data-id="${t.id}">${S.timer&&S.timer.id===t.id?'Open':'Start'}</button></div>`).join('')}</section>`:''}
-    ${S.timer?`<section class="home-running"><span>FOCUS SESSION RUNNING</span><strong>${esc((S.tasks.find(t=>t.id===S.timer.id)||{}).title||'Focus session')}</strong><button class="btn pri" data-a="focusopen">Open timer</button></section>`:''}`;
+  const running=S.timer?`<section class="home-running"><span>FOCUS SESSION RUNNING</span><strong>${esc((S.tasks.find(t=>t.id===S.timer.id)||{}).title||'Focus session')}</strong><button class="btn pri" data-a="focusopen">Open timer</button></section>`:'';
   const todayInWindow=boardWeekOffset===0;
   const weekLabel=`${fmtD(days[0])} – ${fmtD(days[6])}`;
   const dayCols=days.map(d=>{
@@ -1069,8 +1054,8 @@ function vBoard(){
   }).join('');
   const loose=list.filter(t=>!t.due&&t.status!=='done').sort(sort);
   const shownLoose=unscheduledOpen?loose:loose.slice(0,4);
-  return overview+phead('Board',`${pl(list.length,'ticket')}<span class="sep">·</span>7-day rolling view <span class="sep">·</span>drag tickets between days`,sel)
-    +`<div class="week-nav"><button class="btn" data-a="boardweek" data-v="-1">${ic('chev',13)} Previous 7 days</button><div class="week-range">${weekLabel}${todayInWindow?' · Today first':''}</div><button class="btn" data-a="boardweek" data-v="1">Next 7 days ${ic('chev',13)}</button><button class="btn quiet" data-a="boardtoday" ${todayInWindow?'disabled':''}>Today</button></div>
+  return running+phead('Board',`${pl(list.length,'ticket')}<span class="sep">·</span>7-day rolling view <span class="sep">·</span>drag tickets between days`,sel)
+    +`<div class="week-nav"><button class="btn" data-a="boardweek" data-v="-1"><span style="display:inline-flex;transform:scaleX(-1)">${ic('chev',13)}</span> Previous 7 days</button><div class="week-range">${weekLabel}${todayInWindow?' · Today first':''}</div><button class="btn" data-a="boardweek" data-v="1">Next 7 days ${ic('chev',13)}</button><button class="btn quiet" data-a="boardtoday" ${todayInWindow?'disabled':''}>Today</button></div>
     <div class="week-board">${dayCols}</div>
     ${loose.length?`<section class="loose-board"><header><div><strong>Unscheduled · Parking lot</strong><div class="loose-hint">Quick-capture tasks to organise and schedule later. Drag one onto a day when you're ready.</div></div><button class="btn sm" data-a="unscheduledtoggle" aria-expanded="${unscheduledOpen}">${unscheduledOpen?'Show less':'Show all'} · ${loose.length} ${ic('chev',12)}</button></header><div class="loose-grid">${shownLoose.map(t=>`<article class="day-task ${t.status==='done'?'is-done':''}" draggable="true" data-date-card="${t.id}" data-a="edit" data-id="${t.id}" style="--subject:${subj(t.subject).color}"><div class="day-task-top"><span class="day-status">${t.status==='doing'?'In progress':t.status==='waiting'?'Waiting':'Queue'}</span><span class="day-priority">${esc(TIER[t.tier]||'')}</span></div><div class="day-task-title">${esc(t.title)}</div><div class="day-task-meta"><i style="background:${subj(t.subject).color}"></i>${esc(subj(t.subject).name)}</div></article>`).join('')}</div></section>`:''}`;
 }
@@ -1088,38 +1073,10 @@ function tk(t){
     ${st?`<span class="sep">·</span><span class="tnum">${st}</span>`:''}
     ${t.repeat?`<span title="Repeats">${ic('rep',11)}</span>`:''}
     ${t.postponed?`<span class="tag ${t.postponed>=3?'now':''}">${t.postponed}× postponed</span>`:''}
-    ${t.srs?'<span class="tag">SR</span>':''}${run?'<span class="tag must">running</span>':''}</div>
+    ${run?'<span class="tag must">running</span>':''}</div>
     ${t.status!=='done'?`<div class="tk-actions"><button class="btn sm pri" data-a="tstart" data-id="${t.id}">${run?ic('clock',12):ic('play',12)} ${run?'Open timer':'Start'}</button><button class="btn sm" data-a="log15" data-id="${t.id}">+15m</button><button class="btn sm" data-a="log30" data-id="${t.id}">+30m</button></div>`:''}</article>`;
 }
 
-function vReview(){
-  if(sess){
-    if(!sess.q.length){const n=sess.n;sess=null;
-      return phead('Review')+`<div class="rv"><div style="color:var(--grn);margin-bottom:10px">${ic('check',28)}</div>
-      <h2 style="font-size:19px;font-weight:600">Session clear</h2>
-      <p style="color:var(--ink-2);margin:10px 0 22px">${pl(n,'card')} graded. Each one now sits further out than it did an hour ago. ${I(INFO.sm2[1],INFO.sm2[0])}</p>
-      <button class="btn pri" data-a="go" data-v="today">Back to the plan</button></div>`}
-    const t=S.topics.find(x=>x.id===sess.q[0]);
-    if(!t){sess.q.shift();return vReview()}
-    const total=sess.total||1,doneN=total-sess.q.length;
-    return phead('Review',`${sess.q.length} remaining`,`<button class="btn" data-a="editcard" data-id="${t.id}">${ic('pen',13)} Edit card</button>`)
-    +`<div class="rv"><div class="pbar" style="margin-bottom:22px"><i style="width:${Math.round(doneN/total*100)}%"></i></div>
-    <div class="note" style="justify-content:center"><span class="dot" style="background:${subj(t.subject).color}"></span>${esc(subj(t.subject).name)}</div>
-    <div class="q">${esc(t.title)}</div>
-    ${sess.show?`<div class="a">${esc(t.back||'No answer was saved for this card. Grade your own recall honestly.')}</div>
-      <div class="grd">${[[1,'Again','again'],[3,'Hard',''],[4,'Good',''],[5,'Easy','']].map(([q,l,c],i)=>`<button class="${c}" data-a="grade" data-q="${q}">${l}<small>${preview(t,q)}d</small><span class="kbd">${i+1}</span></button>`).join('')}</div>`
-    :`<button class="btn pri" data-a="reveal" style="height:38px;padding:0 20px">Show answer <span class="kbd" style="margin-left:4px">space</span></button>`}</div>`;
-  }
-  const dt=dueTopics(),rows=[...S.topics].sort((a,b)=>a.due<b.due?-1:1);
-  return phead('Review',`${dt.length} due<span class="sep">·</span>${pl(S.topics.length,'card')} total ${I(INFO.sm2[1],INFO.sm2[0])}`,
-    `<button class="btn" data-a="addcards">${ic('plus',14)} Add cards</button>${dt.length?`<button class="btn pri" data-a="startrev">Start ${pl(dt.length,'review')}</button>`:''}`)
-  +`<div class="card wrap" style="margin-top:18px"><h2>All cards</h2>
-  ${rows.length?`<table><thead><tr><th>Card</th><th>Subject</th><th class="num">Interval</th><th class="num">Next</th><th></th></tr></thead><tbody>
-  ${rows.map(t=>`<tr><td>${esc(t.title)}</td><td><span class="dot" style="background:${subj(t.subject).color};display:inline-block;margin-right:6px"></span>${esc(subj(t.subject).name)}</td>
-  <td class="num tnum">${t.interval}d</td><td class="num tnum">${t.due<=today()?'<span class="tag now">due</span>':fmtD(t.due)}</td>
-  <td class="num" style="white-space:nowrap"><button class="btn sm icon quiet" data-a="editcard" data-id="${t.id}" title="Edit">${ic('pen',13)}</button><button class="btn sm icon quiet" data-a="deltopic" data-id="${t.id}" title="Delete">${ic('trash',13)}</button></td></tr>`).join('')}
-  </tbody></table>`:`<div class="empty"><b>No cards yet</b>Add them here, or tick “add to spaced review” on a study ticket.<div><button class="btn pri" data-a="addcards">${ic('plus',14)} Add cards</button></div></div>`}</div>`;
-}
 
 function vProgress(){
   const s=stats();
@@ -1146,8 +1103,6 @@ function vProgress(){
   +`<div class="stats">
     ${st('Last 7 days',dur(s.w1),s.delta===null?'no prior week yet':`${s.delta>=0?'+':''}${s.delta}% vs the 7 before`,INFO.week,s.delta===null?'':s.delta>=0?'up':'dn')}
     ${st('Active days',`${s.active}<span style="font-size:15px;color:var(--ink-3)">/30</span>`,'not a streak, on purpose',INFO.active)}
-    ${st('Topics held',s.mastered,'interval past 21 days',INFO.mastered)}
-    ${st('Recall rate',s.acc===null?'—':s.acc+'%',s.acc===null?'no reviews graded yet':'target 85–90%',INFO.recall)}
     ${st('Estimate accuracy',estimateRatio===null?'—':estimateRatio.toFixed(1)+'×',estimateRatio===null?'complete tickets to measure':'actual time ÷ estimated time', ['Estimate accuracy','Compares logged time with the original estimates on tickets completed in the last 30 days. Around 1.0× means your estimates are matching reality.'])}</div>
   <div class="card wrap" style="margin-top:12px"><h2>Consistency${I('Each square is one day. Darker means more focused minutes, not a streak score.','Activity map')}<span class="r">last 30 days</span></h2>
     <div class="pad"><div class="heatmap" role="img" aria-label="Thirty-day focus activity map">${activity.map(d=>`<i class="l${d.level}" title="${esc(fmtD(d.k))}: ${dur(d.m)} logged"></i>`).join('')}</div>
@@ -1163,7 +1118,7 @@ function vProgress(){
     <div class="tr"><i style="width:${Math.round(x.min/bmax*100)}%;background:${x.s.color}"></i></div><div class="vv">${x.min?dur(x.min):'—'}</div></div>`).join('')}</div>
   ${bs.every(x=>!x.min)?'<div class="empty" style="padding:14px">Nothing logged in the last 30 days.</div>':''}</div></div>
   <div class="card wrap" style="margin-top:12px"><h2>Since ${fmtD(S.start)}</h2><div class="pad" style="color:var(--ink-2);font-size:13.5px">
-  <b class="tnum" style="color:var(--ink)">${dur(s.totalMin)}</b> logged<span class="sep"> · </span><b class="tnum" style="color:var(--ink)">${s.totalDone}</b> tickets finished<span class="sep"> · </span><b class="tnum" style="color:var(--ink)">${S.topics.length}</b> topics kept alive.
+  <b class="tnum" style="color:var(--ink)">${dur(s.totalMin)}</b> logged<span class="sep"> · </span><b class="tnum" style="color:var(--ink)">${s.totalDone}</b> tickets finished
   <div style="margin-top:8px">${esc(line())}</div></div></div>`;
 }
 
@@ -1190,8 +1145,12 @@ function vSettings(){
       <button class="btn sm icon quiet" data-a="editsub" data-id="${x.id}" title="Edit">${ic('pen',13)}</button></div>`).join('')}
     <div style="display:flex;gap:7px;margin-top:12px"><input id="newsub" placeholder="Add a subject"><button class="btn" data-a="addsub">Add</button></div>
   </div></div>
+  <div class="card" style="margin-bottom:12px"><h2>App${I(INFO.pwa[1],INFO.pwa[0])}</h2><div class="pad">
+    <div class="note" style="margin-bottom:${installEvt?12:0}px">${standalone()?'Running as an installed app.':installEvt?'Install it for its own window, home-screen icon and offline use.':'Works offline once opened. Use your browser menu to install it.'}</div>
+    ${installEvt?'<button class="btn pri" data-a="install">'+ic('down',14)+' Install app</button>':''}
+  </div></div>
   <div class="card"><h2>Data${I(INFO.sync[1],INFO.sync[0])}</h2><div class="pad">
-    <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn" data-a="export">${ic('down',14)} Export backup</button><button class="btn" data-a="import">Import</button><button class="btn pri" data-a="share">${ic('share',14)} Create live link</button><button class="btn" data-a="revokeshare" ${getShareState()?'':'disabled'}>Revoke link</button></div><div class="note" style="margin-top:9px">Live link shares task titles, status and study totals only. Private notes and review answers stay on this device.</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn" data-a="export">${ic('down',14)} Export backup</button><button class="btn" data-a="import">Import</button><button class="btn pri" data-a="share">${ic('share',14)} Create live link</button><button class="btn" data-a="revokeshare" ${getShareState()?'':'disabled'}>Revoke link</button></div>${getShareState()?`<div style="display:flex;gap:7px;margin-top:10px"><input readonly aria-label="Your live progress link" value="${esc(location.origin+location.pathname+'#live='+getShareState().token)}" onfocus="this.select()"><button class="btn" data-a="copylink">Copy</button></div>`:''}<div class="note" style="margin-top:9px">Live link shares task titles, status and study totals only. Private notes stay on this device.</div>
     <input type="file" id="file" accept=".json,application/json" hidden>
     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
     <div class="note" style="margin-bottom:12px">${pl(S.tasks.length,'ticket')}<span class="sep">·</span>${pl(s.days,'day')} of history${blocked?'<span class="sep">·</span><span style="color:var(--red)">browser storage is blocked, nothing will persist</span>':''}</div>
@@ -1206,7 +1165,7 @@ function vSettings(){
 function vShared(d){
   const tasks=Array.isArray(d.t)?d.t:[],history=Array.isArray(d.history)?d.history:[],subjects=Array.isArray(d.subjects)?d.subjects:[];
   const total=tasks.length,done=tasks.filter(x=>x.s==='done').length,doing=tasks.filter(x=>x.s==='doing').length,waiting=tasks.filter(x=>x.s==='waiting').length,queued=tasks.filter(x=>x.s==='queue').length;
-  const mins=history.reduce((a,x)=>a+(+x.min||0),0),active=history.slice(-30).filter(x=>(+x.min||0)>=20||(+x.done||0)>0||(+x.reviews||0)>0).length;
+  const mins=history.reduce((a,x)=>a+(+x.min||0),0),active=history.slice(-30).filter(x=>(+x.min||0)>=20||(+x.done||0)>0).length;
   const recent=history.slice(-30),maxMin=Math.max(60,...recent.map(x=>+x.min||0));
   const bars=recent.map((x,i)=>{const h=Math.max(2,((+x.min||0)/maxMin)*96);return `<rect x="${19+i*19}" y="${128-h}" width="11" height="${h}" rx="3" fill="var(--viz-bar)" opacity="${(+x.min||0)?'.9':'.22'}"><title>${esc(x.d)} · ${dur(+x.min||0)}</title></rect>`}).join('');
   const subjectRows=subjects.map(sub=>{const m=history.reduce((a,x)=>a+(+(x.bySubject&&x.bySubject[sub.id])||0),0);return{...sub,min:m}}).sort((a,b)=>b.min-a.min);
@@ -1235,18 +1194,18 @@ function vShared(d){
     <section class="obs-card obs-section"><h2>Consistency · last 12 weeks</h2><div class="obs-hint">Each square is one day. Stronger fill indicates more logged study time.</div><div class="obs-heat">${heat}</div><div class="obs-hint">${active} active days in the latest 30 days · ${dur(mins)} logged in the 90-day window.</div></section>
     <div class="obs-two obs-section">
       <section class="obs-card"><h2>Where the time went · 90 days</h2>${subjectRows.length?subjectRows.map(x=>`<div class="obs-row"><span style="width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.n)}</span><div class="obs-track"><div class="obs-fill" style="width:${Math.round(x.min/maxSubject*100)}%;background:${esc(x.color||'var(--viz-line)')}"></div></div><b class="tnum">${dur(x.min)}</b></div>`).join(''):'<div class="obs-hint">No subject activity recorded yet.</div>'}</section>
-      <section class="obs-card"><h2>Recent daily record</h2>${history.slice(-7).reverse().map(x=>`<div class="obs-row" style="margin:9px 0"><span style="width:68px">${fmtDate(x.d)}</span><b class="tnum" style="width:48px">${dur(+x.min||0)}</b><span class="obs-hint">${+x.done||0} tasks · ${+x.reviews||0} reviews</span></div>`).join('')}</section>
+      <section class="obs-card"><h2>Recent daily record</h2>${history.slice(-7).reverse().map(x=>`<div class="obs-row" style="margin:9px 0"><span style="width:68px">${fmtDate(x.d)}</span><b class="tnum" style="width:48px">${dur(+x.min||0)}</b><span class="obs-hint">${pl(+x.done||0,'task')} finished</span></div>`).join('')}</section>
     </div>
     <section class="obs-card obs-section"><h2>🧭 Work in progress · ${activeTasks.length} to go</h2><div class="obs-hint">These are the tasks not finished yet. The bar shows time logged against the estimate.</div>${activeTasks.length?activeTasks.map(x=>{const pct=x.s==='done'?100:Math.min(100,Math.round((+x.logged||0)/Math.max(1,+x.e||0)*100));return `<div class="obs-task"><div class="obs-taskmain"><div class="obs-tasktitle">${esc(x.k)}</div><div class="obs-meta">${esc((subjects.find(s=>s.id===x.subject)||{}).n||'Uncategorised')} · ${x.d?'Due '+fmtDate(x.d)+' · ':''}${x.postponed?'Moved '+x.postponed+' times':''}</div><div class="obs-track" style="height:8px;margin-top:7px"><div class="obs-fill" style="width:${pct}%"></div></div></div><span class="obs-pill">${esc(x.s==='doing'?'▶ Working':x.s==='waiting'?'Ⅱ Waiting':'○ Not started')}</span></div>`}).join(''):'<div class="obs-hint">🎉 Nothing pending. All tasks are finished.</div>'}</section>
     <section class="obs-card obs-section"><h2>🏁 Finished · every completed task</h2><div class="obs-hint">A record of all completed tasks currently saved in the planner.</div>${finished.length?finished.map(x=>`<div class="obs-task"><div style="font-size:17px;line-height:1.2">✓</div><div class="obs-taskmain"><div class="obs-tasktitle">${esc(x.k)}</div><div class="obs-meta">${esc((subjects.find(s=>s.id===x.subject)||{}).n||'Uncategorised')} · Finished ${fmtDate(x.doneAt)} · ${dur(+x.logged||0)} spent</div><div class="obs-track" style="height:6px;margin-top:7px"><div class="obs-fill" style="width:100%;background:var(--grn)"></div></div></div><span class="obs-pill">Complete</span></div>`).join(''):'<div class="obs-hint">🌱 No completed tasks yet. This section will fill as work gets finished.</div>'}</section>
-    <div class="obs-foot">Read-only live report · Shared task titles, status, study totals and daily activity. Private notes, review answers and personal settings are not included.</div>
+    <div class="obs-foot">Read-only live report · Shared task titles, status, study totals and daily activity. Private notes and personal settings are not included.</div>
   </div></main></div>`;
 }
 
 /* ===================== render ===================== */
 function render(){
-  const v={today:vToday,upcoming:vUpcoming,board:vBoard,progress:vProgress,settings:vSettings}[view]||vToday();
-  $('#root').innerHTML=shell(v);if(window.lucide&&window.lucide.createIcons)window.lucide.createIcons({attrs:{'stroke-width':1.7}});paintTimer();wireDrag();closePop();
+  const v=({today:vToday,upcoming:vUpcoming,board:vBoard,progress:vProgress,settings:vSettings}[view]||vToday)();
+  $('#root').innerHTML=shell(v);paintTimer();wireDrag();closePop();
 }
 function wireDrag(){
   document.querySelectorAll('.tk[draggable]').forEach(e=>{
@@ -1361,7 +1320,7 @@ function stepEditor(){
   <div style="display:flex;gap:6px;margin-top:7px"><input id="newstep" placeholder="Add a step" data-enter="step"><button type="button" class="btn" data-a="mstepadd">Add</button></div>`;
 }
 function openModal(id){
-  const t=id?S.tasks.find(x=>x.id===id):{title:'',subject:S.subjects[0].id,tier:'flex',est:30,due:'',notes:'',srs:false,status:'queue',logged:0,steps:[],repeat:null,sessions:[]};
+  const t=id?S.tasks.find(x=>x.id===id):{title:'',subject:S.subjects[0].id,tier:'flex',est:30,due:'',notes:'',status:'queue',logged:0,steps:[],repeat:null,sessions:[]};
   if(!t)return;mTier=t.tier;mSteps=clone(t.steps||[]);mRepeat=t.repeat?clone(t.repeat):null;
   const hist=id&&t.sessions&&t.sessions.length?`<div class="fld"><label>Time log</label><div class="note" style="flex-direction:column;align-items:flex-start;gap:3px">${t.sessions.slice(-6).reverse().map(x=>`<span>${fmtD(x.d)}<span class="sep"> · </span><span class="tnum">${dur(x.m)}</span></span>`).join('')}</div></div>`:'';
   $('#modal').innerHTML=`<div class="mbox" role="dialog" aria-modal="true"><header><h2>${id?'Edit ticket':'New ticket'}</h2>${id?`<span class="no">#${String(t.no).padStart(6,'0')}</span>`:''}<button class="btn icon quiet" data-a="close" style="margin-left:auto" aria-label="Close">${ic('x',14)}</button></header>
@@ -1392,27 +1351,9 @@ function openModal(id){
 function redrawSteps(){const el=$('#msteps');if(!el)return;
   const wrap=el.parentElement;wrap.innerHTML=stepEditor();const n=$('#newstep');if(n)n.focus()}
 const closeModal=()=>{$('#modal').classList.remove('on');$('#modal').classList.remove('top');pal=null};
-function openCards(){
-  $('#modal').innerHTML=`<div class="mbox"><header><h2>Add review cards</h2><button class="btn icon quiet" data-a="close" style="margin-left:auto">${ic('x',14)}</button></header>
-  <div class="bd"><div class="fld"><label>Subject</label><select id="tsub">${S.subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div>
-  <div class="fld"><label>Cards, one per line${I('Write the prompt, then two colons, then the answer. The answer is optional; without one you grade your own recall. Every card starts due today.','Format')}</label>
-  <textarea id="tbulk" rows="7" placeholder="Anion gap formula :: Na − (Cl + HCO₃)&#10;Which pressure opposes filtration? :: Capillary oncotic pressure"></textarea></div></div>
-  <footer><span class="sp"></span><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="addtopics">Add cards</button></footer></div>`;
-  $('#modal').classList.add('on');$('#modal').classList.remove('top');setTimeout(()=>{const e=$('#tbulk');if(e)e.focus()},20);
-}
-function openCard(id){
-  const t=S.topics.find(x=>x.id===id);if(!t)return;
-  $('#modal').innerHTML=`<div class="mbox"><header><h2>Edit card</h2><span class="no">${t.interval}d interval · ease ${t.ease.toFixed(2)}</span><button class="btn icon quiet" data-a="close" style="margin-left:auto">${ic('x',14)}</button></header>
-  <div class="bd"><div class="fld"><label>Prompt</label><textarea id="c_f" rows="2">${esc(t.title)}</textarea></div>
-  <div class="fld"><label>Answer</label><textarea id="c_b" rows="3">${esc(t.back)}</textarea></div>
-  <div class="row2"><div class="fld"><label>Subject</label><select id="c_s">${S.subjects.map(x=>`<option value="${x.id}" ${x.id===t.subject?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
-  <div class="fld"><label>Next due</label><input id="c_d" type="date" value="${t.due}"></div></div></div>
-  <footer><button class="btn dgr" data-a="deltopic" data-id="${id}">${ic('trash',13)} Delete</button><span class="sp"></span><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="savecard" data-id="${id}">Save</button></footer></div>`;
-  $('#modal').classList.add('on');$('#modal').classList.remove('top');
-}
 function openSub(id){
   const x=S.subjects.find(s=>s.id===id);if(!x)return;
-  const n=S.tasks.filter(t=>t.subject===id).length+S.topics.filter(t=>t.subject===id).length;
+  const n=S.tasks.filter(t=>t.subject===id).length;
   $('#modal').innerHTML=`<div class="mbox" style="max-width:420px"><header><h2>Edit subject</h2><button class="btn icon quiet" data-a="close" style="margin-left:auto">${ic('x',14)}</button></header>
   <div class="bd"><div class="fld"><label>Name</label><input id="sb_n" value="${esc(x.name)}"></div>
   <div class="fld"><label>Colour</label><div class="sw">${HUES.map(h=>`<button data-a="subcol" data-v="${h}" style="background:${h}" class="${x.color===h?'on':''}" aria-label="colour"></button>`).join('')}</div></div>
@@ -1443,8 +1384,8 @@ const shareRpcOk=v=>v===true||!!(v&&v.ok===true);
 const randomShareSecret=()=>{const b=new Uint8Array(32);crypto.getRandomValues(b);return b64(b)};
 function sharePayload(){
   const s=stats(),history=[];
-  for(let i=89;i>=0;i--){const date=addDays(today(),-i),l=S.log[date]||{};history.push({d:date,min:+l.min||0,done:+l.done||0,reviews:+l.reviews||0,good:+l.good||0,bySubject:l.bySubject||{}})}
-  return {n:S.settings.name||'',at:new Date().toISOString(),start:S.start,w1:s.w1,w0:s.w0,a:s.active,m:s.mastered,done:s.totalDone,totalMin:s.totalMin,acc:s.acc,days:s.days,delta:s.delta,
+  for(let i=89;i>=0;i--){const date=addDays(today(),-i),l=S.log[date]||{};history.push({d:date,min:+l.min||0,done:+l.done||0,bySubject:l.bySubject||{}})}
+  return {n:S.settings.name||'',at:new Date().toISOString(),start:S.start,w1:s.w1,w0:s.w0,a:s.active,done:s.totalDone,totalMin:s.totalMin,days:s.days,delta:s.delta,
     subjects:S.subjects.map(x=>({id:x.id,n:x.name,color:x.color})),history,
     t:S.tasks.filter(t=>!isArch(t)).map(t=>({id:t.id,k:t.title,s:t.status,p:t.tier,e:t.est,logged:t.logged||0,d:t.due||'',created:t.created||'',doneAt:t.doneAt||'',subject:t.subject,postponed:t.postponed||0}))};
 }
@@ -1517,7 +1458,7 @@ document.addEventListener('click',e=>{
     case'redo':redo();break;
     case'pal':openPal();break;
     case'palrun':palRun(+el.dataset.i);break;
-    case'go':view=v;sess=null;attnOpen=false;render();scrollTo(0,0);break;
+    case'go':view=v;attnOpen=false;render();scrollTo(0,0);break;
     case'attn':attnOpen=!attnOpen;render();break;
     case'editboard':editBoardMode=!editBoardMode;upOpen='';render();break;
     case'boardweek':boardWeekOffset+=+v;render();break;
@@ -1528,8 +1469,6 @@ document.addEventListener('click',e=>{
     case'new':openModal();break;
     case'edit':openModal(id);break;
     case'close':closeModal();break;
-    case'addcards':openCards();break;
-    case'editcard':openCard(id);break;
     case'editsub':openSub(id);break;
     case'tier':mTier=v;document.querySelectorAll('[data-a=tier]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));break;
     case'rep':mRepeat=v==='none'?null:{n:1,unit:v};document.querySelectorAll('[data-a=rep]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));break;
@@ -1571,7 +1510,7 @@ document.addEventListener('click',e=>{
       const title=$('#m_t').value.trim();if(!title)return toast('Give the ticket a name.');
       const due=$('#m_d').value||null;
       if(mTier==='deadline'&&!due)return toast('A deadline ticket needs a due date.');
-      const o={title,subject:$('#m_s').value,tier:mTier,est:Math.max(5,+$('#m_e').value||30),due,notes:$('#m_n').value,srs:$('#m_r').checked,steps:clone(mSteps),repeat:mRepeat?clone(mRepeat):null};
+      const o={title,subject:$('#m_s').value,tier:mTier,est:Math.max(5,+$('#m_e').value||30),due,notes:$('#m_n').value,steps:clone(mSteps),repeat:mRepeat?clone(mRepeat):null};
       if(id){const t=S.tasks.find(x=>x.id===id),was=t.status==='done';
         snap(`Edited “${t.title}”`);
         Object.assign(t,o,{logged:Math.max(0,+$('#m_l').value||0)});
@@ -1583,28 +1522,11 @@ document.addEventListener('click',e=>{
       save();closeModal();render();toast(id?'Saved.':'Ticket created.',{label:'Undo',a:'undo'});break}
     case'dup':{const t=S.tasks.find(x=>x.id===id);if(!t)return;
       snap(`Duplicated “${t.title}”`);
-      addTask({title:t.title+' (copy)',subject:t.subject,tier:t.tier,est:t.est,due:t.due,notes:t.notes,srs:t.srs,repeat:t.repeat?clone(t.repeat):null,steps:(t.steps||[]).map(s=>({id:uid(),text:s.text,done:false}))});
+      addTask({title:t.title+' (copy)',subject:t.subject,tier:t.tier,est:t.est,due:t.due,notes:t.notes,repeat:t.repeat?clone(t.repeat):null,steps:(t.steps||[]).map(s=>({id:uid(),text:s.text,done:false}))});
       save();closeModal();render();toast('Duplicated.',{label:'Undo',a:'undo'});break}
     case'del':{const t=S.tasks.find(x=>x.id===id);if(!t)return;
       snap(`Deleted “${t.title}”`);S.tasks=S.tasks.filter(x=>x.id!==id);save();closeModal();render();
       toast('Ticket deleted.',{label:'Undo',a:'undo'});break}
-    case'startrev':{const q=dueTopics().map(t=>t.id);if(!q.length)return toast('Nothing is due.');
-      sess={q,total:q.length,show:false,n:0};view='review';render();break}
-    case'reveal':sess.show=true;render();break;
-    case'grade':doGrade(+el.dataset.q);break;
-    case'savecard':{const t=S.topics.find(x=>x.id===id);if(!t)return;
-      const f=$('#c_f').value.trim();if(!f)return toast('The prompt cannot be empty.');
-      snap('Edited a card');t.title=f;t.back=$('#c_b').value.trim();t.subject=$('#c_s').value;t.due=$('#c_d').value||t.due;
-      save();closeModal();render();toast('Card saved.',{label:'Undo',a:'undo'});break}
-    case'addtopics':{const sb=$('#tsub').value,ls=$('#tbulk').value.split('\n').map(x=>x.trim()).filter(Boolean);
-      if(!ls.length)return toast('Nothing to add.');
-      snap(`Added ${pl(ls.length,'card')}`);
-      ls.forEach(l=>{const[f,b]=l.split('::').map(x=>x.trim());
-        S.topics.push({id:uid(),title:f,back:b||'',subject:sb,ease:2.5,reps:0,interval:0,due:today(),last:today(),created:today()})});
-      save();closeModal();render();toast(`${pl(ls.length,'card')} added, due today.`,{label:'Undo',a:'undo'});break}
-    case'deltopic':{snap('Deleted a card');S.topics=S.topics.filter(x=>x.id!==id);
-      if(sess)sess.q=sess.q.filter(x=>x!==id);
-      save();closeModal();render();toast('Card deleted.',{label:'Undo',a:'undo'});break}
     case'savesettings':{const st=S.settings;snap('Changed settings');
       st.name=$('#s_name').value.trim();st.dayStart=$('#s_ds').value||'09:00';st.dayEnd=$('#s_de').value||'22:00';
       st.capacity=Math.max(30,+$('#s_cap').value||360);st.breakMin=Math.max(0,+$('#s_br').value||0);
@@ -1621,14 +1543,18 @@ document.addEventListener('click',e=>{
       snap(`Edited subject “${x.name}”`);
       x.name=n;const c=document.querySelector('[data-a=subcol].on');if(c)x.color=c.dataset.v;
       const mv=$('#sb_m')?$('#sb_m').value:'';
-      if(mv){S.tasks.forEach(t=>{if(t.subject===id)t.subject=mv});S.topics.forEach(t=>{if(t.subject===id)t.subject=mv})}
+      if(mv){S.tasks.forEach(t=>{if(t.subject===id)t.subject=mv})}
       save();closeModal();render();toast('Subject saved.',{label:'Undo',a:'undo'});break}
     case'delsub':{const x=S.subjects.find(s=>s.id===id);if(!x||S.subjects.length<2)return;
       const fb=S.subjects.find(s=>s.id!==id).id;
       snap(`Deleted subject “${x.name}”`);
-      S.tasks.forEach(t=>{if(t.subject===id)t.subject=fb});S.topics.forEach(t=>{if(t.subject===id)t.subject=fb});
+      S.tasks.forEach(t=>{if(t.subject===id)t.subject=fb});
       S.subjects=S.subjects.filter(s=>s.id!==id);if(filt.subj===id)filt.subj='';
       save();closeModal();render();toast('Subject deleted, its items moved.',{label:'Undo',a:'undo'});break}
+    case'reload':location.reload();break;
+    case'copylink':{const st=getShareState();if(!st)return;const url=location.origin+location.pathname+'#live='+st.token;
+      (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast('Link copied.'),()=>{const i=document.querySelector('input[aria-label="Your live progress link"]');if(i){i.select();toast('Press '+CMD+'+C to copy.')}});break}
+    case'install':installApp();break;
     case'export':exportData();break;
     case'import':$('#file').click();break;
     case'share':shareLink();break;
@@ -1639,15 +1565,6 @@ document.addEventListener('click',e=>{
       toast('Everything erased.',{label:'Undo',a:'undo'});break}
   }
 });
-function doGrade(q){
-  if(!sess||!sess.q.length)return;
-  const t=S.topics.find(x=>x.id===sess.q[0]);if(!t)return;
-  snap('Graded a card');
-  sm2(t,q);const L=dayLog();L.reviews++;if(q>=3)L.good++;L.min+=2;
-  L.bySubject[t.subject]=(L.bySubject[t.subject]||0)+2;
-  sess.q.shift();if(q<3){sess.q.push(t.id);sess.total++}else sess.n++;
-  sess.show=false;save();render();
-}
 document.addEventListener('input',e=>{if(e.target.id==='palq'&&pal){pal.q=e.target.value;pal.sel=0;drawPal()}});
 document.addEventListener('change',e=>{
   const c=e.target.dataset.c;
@@ -1679,14 +1596,10 @@ document.addEventListener('keydown',e=>{
   }
   if(mod||e.altKey)return;
   if($('#modal').classList.contains('on'))return;
-  if(sess){
-    if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!sess.show){sess.show=true;render()}return}
-    if(sess.show&&'1234'.includes(e.key)){e.preventDefault();return doGrade([1,3,4,5][+e.key-1])}
-  }
   const k=e.key.toLowerCase();
   if(k==='n'){e.preventDefault();openModal()}
   else if(k==='/'){e.preventDefault();openPal()}
-  else if('1234'.includes(e.key)){view=['board','today','upcoming','progress'][+e.key-1];sess=null;render()}
+  else if('1234'.includes(e.key)){view=['board','today','upcoming','progress'][+e.key-1];render()}
   else if(k==='f'){const b=document.querySelector('.pr [data-a=tstart]');if(b){e.preventDefault();b.click()}}
 });
 addEventListener('scroll',closePop,true);addEventListener('resize',closePop);
@@ -1698,11 +1611,40 @@ setInterval(()=>{
   if(S.settings.notify&&'Notification'in window&&Notification.permission==='granted'&&!S.day.reminded&&nowMin()>=hm(S.settings.remind)){
     S.day.reminded=true;save();
     const m=S.tasks.filter(t=>t.tier==='must'&&t.status!=='done').length;
-    try{new Notification('Me&Me',{body:m?`${pl(m,'must-do ticket')} still open. Beat yesterday, not the class.`:'Log today before it closes.'})}catch(_){}}
-  const busy=$('#modal').classList.contains('on')||$('#pop').dataset.open||S.timer||sess||pal
+    notify(m?`${pl(m,'must-do ticket')} still open. Beat yesterday, not the class.`:'Log today before it closes.')}
+  const busy=$('#modal').classList.contains('on')||$('#pop').dataset.open||S.timer||pal
     ||(document.activeElement&&document.activeElement.matches('input,textarea,select'));
   if(!busy&&view==='today')render();
 },60000);
+
+/* ===================== app shell: install, offline, notifications, tabs ===================== */
+let installEvt=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(S&&view==='settings')render()});
+addEventListener('appinstalled',()=>{installEvt=null;toast('Installed. Open Me&Me from your home screen or app list.');if(S&&view==='settings')render()});
+async function installApp(){if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(_){}installEvt=null;render()}
+async function notify(body){
+  try{const reg=await navigator.serviceWorker?.getRegistration();
+    if(reg&&reg.showNotification)return reg.showNotification('Me&Me',{body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'meandme-daily'});
+    new Notification('Me&Me',{body})}catch(_){}
+}
+function registerSW(){
+  if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&S&&!S.timer)toast('A new version is ready.',{label:'Reload',a:'reload'})});
+}
+/* a second tab or window writing to the same storage must not be silently overwritten by this one */
+addEventListener('storage',e=>{
+  if(e.key!==KEY||!S||!e.newValue)return;
+  try{const d=JSON.parse(e.newValue);if(!d||!Array.isArray(d.tasks))return;S=d;migrate();applyTheme();render()}catch(_){}
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'||!S)return;
+  rollover();
+  const busy=$('#modal').classList.contains('on')||$('#pop').dataset.open||pal||(document.activeElement&&document.activeElement.matches('input,textarea,select'));
+  if(!busy&&!S.timer)render();
+});
 
 /* ===================== boot ===================== */
 (async()=>{
@@ -1712,7 +1654,14 @@ setInterval(()=>{
     catch(_){$('#root').innerHTML='<div class="app" style="grid-template-columns:1fr"><main><div class="card wrap" style="margin-top:40px"><div class="empty"><b>This share link is damaged</b>Ask for a fresh one.</div></div></main></div>'}
     return;
   }
-  init();view='today';render();
+  init();view='today';
+  const q=new URLSearchParams(location.search).get('view');
+  if(['today','upcoming','board','progress','settings'].includes(q))view=q;
+  render();
+  if(q==='new')openModal();
+  if(q)history.replaceState(null,'',location.pathname+location.hash);
+  registerSW();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
 })();
 </script>
 </body>

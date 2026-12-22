@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+*.backup.html
+meandme-*.json
+
+# local tooling and secrets: never commit
+.vercel
+.env*
