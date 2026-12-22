@@ -487,6 +487,7 @@ tbody tr:hover{background:var(--surface-2)}
 <div id="modal"></div>
 <div id="timer"></div>
 <div id="toast" role="status"></div>
+<script src="./supabase-config.js"></script>
 <script>
 /* ===================== helpers ===================== */
 const $=s=>document.querySelector(s);
@@ -572,10 +573,10 @@ const INFO={
 
 /* ===================== state ===================== */
 const KEY='meandme_v1';
-let S=null,view='board',focusOpen=false,editBoardMode=false,boardWeekOffset=0,unscheduledOpen=false,suppressDayClick=false,dateTouchDrag=null,dateDragGhost=null,dateActiveDrop=null,datePointerWired=false,filt={subj:'',tier:''},sess=null,blocked=false,attnOpen=false,
+let S=null,view='board',focusOpen=false,editBoardMode=false,boardWeekOffset=0,unscheduledOpen=false,suppressDayClick=false,dateTouchDrag=null,dateDragGhost=null,dateActiveDrop=null,datePointerWired=false,filt={subj:'',tier:''},sess=null,blocked=false,attnOpen=false,shareSyncTimer=null,shareRefreshTimer=null,
     mTier='flex',mSteps=[],mRepeat=null,upOpen='',showArch=false,UNDO=[],REDO=[],pal=null;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){blocked=true;return null}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){blocked=true}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){blocked=true}scheduleShareSync()}
 const HUES=['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'];
 function fresh(){const t=today();return{v:2,seq:1001,start:t,demo:false,
   settings:{name:'',dayStart:'09:00',dayEnd:'22:00',capacity:360,breakMin:10,remind:'20:00',notify:false,theme:'system'},
@@ -1111,7 +1112,7 @@ function vSettings(){
     <div style="display:flex;gap:7px;margin-top:12px"><input id="newsub" placeholder="Add a subject"><button class="btn" data-a="addsub">Add</button></div>
   </div></div>
   <div class="card"><h2>Data${I(INFO.sync[1],INFO.sync[0])}</h2><div class="pad">
-    <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn" data-a="export">${ic('down',14)} Export backup</button><button class="btn" data-a="import">Import</button><button class="btn" data-a="share">Copy share link</button></div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn" data-a="export">${ic('down',14)} Export backup</button><button class="btn" data-a="import">Import</button><button class="btn pri" data-a="share">${ic('share',14)} Create live link</button><button class="btn" data-a="revokeshare" ${getShareState()?'':'disabled'}>Revoke link</button></div><div class="note" style="margin-top:9px">Live link shares task titles, status and study totals only. Private notes and review answers stay on this device.</div>
     <input type="file" id="file" accept=".json,application/json" hidden>
     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
     <div class="note" style="margin-bottom:12px">${pl(S.tasks.length,'ticket')}<span class="sep">·</span>${pl(S.topics.length,'card')}<span class="sep">·</span>${pl(s.days,'day')} of history${blocked?'<span class="sep">·</span><span style="color:var(--red)">browser storage is blocked, nothing will persist</span>':''}</div>
@@ -1126,7 +1127,7 @@ function vSettings(){
 function vShared(d){
   const COLS=[['queue','Queue'],['doing','In progress'],['waiting','Waiting'],['done','Done']];
   return`<div class="app" style="grid-template-columns:1fr"><main>
-  ${phead(esc(d.n?d.n+'’s plan':'Shared plan'),`Read-only snapshot<span class="sep">·</span>${esc(d.at)}`)}
+  ${phead(esc(d.n?d.n+'’s plan':'Shared plan'),`<span class="tag done">LIVE</span><span class="sep">·</span>Updated ${esc(d.updatedAt?new Date(d.updatedAt).toLocaleString():d.at)}<span class="sep">·</span>View only`)}
   <div class="stats"><div class="st"><div class="lb">Last 7 days</div><div class="vl">${dur(d.w1)}</div></div>
   <div class="st"><div class="lb">Active days</div><div class="vl">${d.a}<span style="font-size:15px;color:var(--ink-3)">/30</span></div></div>
   <div class="st"><div class="lb">Topics held</div><div class="vl">${d.m}</div></div></div>
@@ -1322,12 +1323,57 @@ async function enc(o){const u=new TextEncoder().encode(JSON.stringify(o));
 async function dec(s){const u=unb64(s.slice(1));
   if(s[0]==='z'){const r=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return JSON.parse(new TextDecoder().decode(r))}
   return JSON.parse(new TextDecoder().decode(u))}
-async function shareLink(){
+const getShareState=()=>{try{return JSON.parse(localStorage.getItem('meandme_live_share_v1')||'null')}catch(_){return null}};
+const shareBackend=()=>window.MEME_SUPABASE&&window.MEME_SUPABASE.url&&window.MEME_SUPABASE.anonKey;
+async function shareRpc(name,args){
+  const c=shareBackend();if(!c)throw new Error('Supabase is not configured yet. Add the project URL and anon key in supabase-config.js.');
+  const base=c.url.replace(/\/$/,'');
+  const res=await fetch(base+'/rest/v1/rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json','apikey':c.anonKey,'Authorization':'Bearer '+c.anonKey},body:JSON.stringify(args)});
+  if(!res.ok)throw new Error('Sharing service error ('+res.status+'). Check the Supabase setup.');
+  return res.json();
+}
+const randomShareSecret=()=>{const b=new Uint8Array(32);crypto.getRandomValues(b);return b64(b)};
+function sharePayload(){
   const s=stats();
-  const url=location.origin+location.pathname+'#view='+await enc({n:S.settings.name,at:new Date().toLocaleString(),w1:s.w1,a:s.active,m:s.mastered,
-    t:S.tasks.filter(t=>!isArch(t)).map(t=>({k:t.title,s:t.status,p:t.tier,e:t.est,d:t.due?fmtD(t.due):''}))});
-  try{await navigator.clipboard.writeText(url);toast('Read-only link copied. It only opens if this page is hosted online.')}
-  catch(e){prompt('Copy this link:',url)}
+  return {n:S.settings.name||'',at:new Date().toISOString(),w1:s.w1,a:s.active,m:s.mastered,done:s.totalDone,
+    t:S.tasks.filter(t=>!isArch(t)).map(t=>({k:t.title,s:t.status,p:t.tier,e:t.est,d:t.due?fmtD(t.due):''}))};
+}
+function scheduleShareSync(){
+  if(!getShareState()||!shareBackend())return;
+  clearTimeout(shareSyncTimer);
+  shareSyncTimer=setTimeout(async()=>{
+    const st=getShareState();if(!st)return;
+    try{const ok=await shareRpc('publish_meandme_progress',{p_token:st.token,p_owner_key:st.ownerKey,p_payload:sharePayload()});
+      if(ok!==true)throw new Error('This share link was revoked. Create a new one.');
+    }catch(e){console.warn('Me&Me live share sync:',e.message)}
+  },900);
+}
+async function shareLink(){
+  if(!shareBackend())return toast('Add your Supabase URL and anon key to supabase-config.js, then create the link.');
+  let st=getShareState();
+  if(!st){st={token:randomShareSecret(),ownerKey:randomShareSecret()};localStorage.setItem('meandme_live_share_v1',JSON.stringify(st))}
+  try{
+    const ok=await shareRpc('publish_meandme_progress',{p_token:st.token,p_owner_key:st.ownerKey,p_payload:sharePayload()});
+    if(ok!==true)throw new Error('Could not create the share link. Try again.');
+    const url=location.origin+location.pathname+'#live='+st.token;
+    try{await navigator.clipboard.writeText(url);toast('Live progress link copied. It updates automatically.')}
+    catch(e){prompt('Copy your live progress link:',url)}
+    render();
+  }catch(e){toast(e.message||'Could not create the live link.')}
+}
+async function revokeShare(){
+  const st=getShareState();if(!st)return;
+  try{const ok=await shareRpc('revoke_meandme_progress',{p_token:st.token,p_owner_key:st.ownerKey});
+    if(ok!==true)throw new Error('Could not revoke the link.');
+    localStorage.removeItem('meandme_live_share_v1');clearTimeout(shareSyncTimer);render();toast('Live link revoked.');}
+  catch(e){toast(e.message||'Could not revoke the link.')}
+}
+async function loadLiveShare(token){
+  try{
+    const d=await shareRpc('get_meandme_progress',{p_token:token});
+    if(!d||!d.payload){$('#root').innerHTML='<div class="app" style="grid-template-columns:1fr"><main><div class="card wrap" style="margin-top:40px"><div class="empty"><b>This progress link is unavailable</b>It may have been revoked or expired.</div></div></main></div>';return}
+    $('#root').innerHTML=vShared({...d.payload,updatedAt:d.updated_at});
+  }catch(e){$('#root').innerHTML='<div class="app" style="grid-template-columns:1fr"><main><div class="card wrap" style="margin-top:40px"><div class="empty"><b>Could not load live progress</b>Check the connection and try again.</div></div></main></div>'}
 }
 function exportData(){S.lastBackup=today();save();
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
@@ -1461,6 +1507,7 @@ document.addEventListener('click',e=>{
     case'export':exportData();break;
     case'import':$('#file').click();break;
     case'share':shareLink();break;
+    case'revokeshare':revokeShare();break;
     case'cleardemo':{snap('Cleared demo data');const keep=S.settings;S=fresh();S.settings=keep;S.demo=false;save();render();
       toast('Cleared. Starting at zero.',{label:'Undo',a:'undo'});break}
     case'wipe':{snap('Erased everything');const keep=S.settings;S=fresh();S.settings=keep;S.demo=false;save();render();
@@ -1534,6 +1581,7 @@ setInterval(()=>{
 
 /* ===================== boot ===================== */
 (async()=>{
+  if(location.hash.startsWith('#live=')){loadLiveShare(location.hash.slice(6));shareRefreshTimer=setInterval(()=>loadLiveShare(location.hash.slice(6)),30000);return;}
   if(location.hash.startsWith('#view=')){
     try{const d=await dec(location.hash.slice(6));$('#root').innerHTML=vShared(d)}
     catch(_){$('#root').innerHTML='<div class="app" style="grid-template-columns:1fr"><main><div class="card wrap" style="margin-top:40px"><div class="empty"><b>This share link is damaged</b>Ask for a fresh one.</div></div></main></div>'}
