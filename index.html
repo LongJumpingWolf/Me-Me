@@ -112,6 +112,47 @@ main{min-width:0;padding:0 28px 110px}
   main{padding:0 16px 110px}
 }
 
+/* Mobile-first navigation: fixed, labelled bottom dock with generous touch targets. */
+@media(max-width:600px){
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  .app{display:block;min-height:100dvh}
+  .rail{
+    position:fixed;top:auto;bottom:0;left:0;right:0;z-index:80;
+    height:auto;min-height:calc(66px + env(safe-area-inset-bottom));
+    display:flex;align-items:stretch;justify-content:space-around;gap:2px;
+    overflow:visible;padding:6px 7px calc(7px + env(safe-area-inset-bottom));
+    background:color-mix(in srgb,var(--rail) 94%,transparent);
+    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    border:0;border-top:1px solid var(--line-2);
+    box-shadow:0 -8px 28px rgba(0,0,0,.12)
+  }
+  .mark,.srch,.uhist{display:none!important}
+  .rail nav{display:flex;flex:1;min-width:0;align-items:stretch;justify-content:space-around;gap:2px}
+  .nv,.rail .btm>.nv{
+    flex:1;min-width:0;min-height:51px;padding:6px 2px 5px;margin:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    border-radius:10px;font-size:10px;line-height:1.1;font-weight:550;
+    text-align:center;white-space:nowrap
+  }
+  .nv svg{width:20px;height:20px}
+  .nv span.lbl{display:block!important;font-size:10px;line-height:1.1}
+  .nv .cnt{position:absolute;margin:0 0 0 25px;transform:translateY(-11px);font-size:9px;padding:1px 5px}
+  .nv.on{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2)}
+  .rail .btm{display:flex;flex:1;min-width:0;margin:0;padding:0;border:0;align-items:stretch}
+  .rail .btm>.nv{width:100%}
+  main{padding:0 13px calc(100px + env(safe-area-inset-bottom))}
+  .phd{padding-top:19px;gap:11px}
+  .phd h1{font-size:23px}
+  .phd .acts{width:100%;margin:2px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+  .btn{min-height:42px;padding:9px 12px}
+  input,select,textarea{font-size:16px;min-height:43px}
+  .card,.col,.panel{scroll-margin-top:12px}
+  .week-nav .btn{min-height:40px}
+  #timer{bottom:calc(78px + env(safe-area-inset-bottom));max-width:calc(100vw - 20px)}
+  #toast{bottom:calc(82px + env(safe-area-inset-bottom))}
+}
+
+
 .meter{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin:14px 0 0;max-width:1040px}
 .meter i{display:block;height:100%;background:var(--ink);border-radius:2px;transition:width .3s}
 .meter.over i{background:var(--red)}
