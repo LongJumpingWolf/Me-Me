@@ -1,7 +1,4 @@
-// Public browser configuration for Me&Me live progress sharing.
-// Use your Supabase Project URL and anon/public key only.
-// NEVER put a service_role key in this file.
 window.MEME_SUPABASE = {
-  url: "",
-  anonKey: ""
+  url: "https://bkkznhhbpbdtfhahlpwf.supabase.co",
+  anonKey: "sb_publishable_Jwy3nC3j2HP8aSFvZryzpg_C530yZpg"
 };
