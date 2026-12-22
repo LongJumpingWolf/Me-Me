@@ -1324,7 +1324,7 @@ async function dec(s){const u=unb64(s.slice(1));
   if(s[0]==='z'){const r=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return JSON.parse(new TextDecoder().decode(r))}
   return JSON.parse(new TextDecoder().decode(u))}
 const getShareState=()=>{try{return JSON.parse(localStorage.getItem('meandme_live_share_v1')||'null')}catch(_){return null}};
-const shareBackend=()=>window.MEME_SUPABASE&&window.MEME_SUPABASE.url&&window.MEME_SUPABASE.anonKey;
+const shareBackend=()=>{const c=window.MEME_SUPABASE;return c&&c.url&&c.anonKey?c:null;};
 async function shareRpc(name,args){
   const c=shareBackend();if(!c)throw new Error('Supabase is not configured yet. Add the project URL and anon key in supabase-config.js.');
   const base=c.url.replace(/\/$/,'');
