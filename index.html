@@ -284,6 +284,33 @@ tbody tr:hover{background:var(--surface-2)}
 .sw{display:flex;gap:6px;flex-wrap:wrap}
 .sw button{width:22px;height:22px;border-radius:6px;border:2px solid transparent}
 .sw button.on{border-color:var(--ink)}
+
+/* Home workspace and immersive focus timer */
+.homebar{max-width:1180px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:25px 0 16px}
+.home-eyebrow,.focus-launch-kicker{font-size:10.5px;letter-spacing:.11em;font-weight:700;color:var(--ink-3)}
+.home-title{font-size:24px;font-weight:650;letter-spacing:-.035em;margin-top:4px}
+.home-sub{font-size:13px;color:var(--ink-2);margin-top:3px}
+.home-actions{display:flex;gap:7px}
+.focus-launch{max-width:1180px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:17px 19px;margin:0 0 20px;border:1px solid var(--line-2);border-radius:11px;background:var(--surface);box-shadow:var(--sh)}
+.focus-launch-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.focus-launch-copy strong{font-size:16px;font-weight:620;letter-spacing:-.015em}
+.focus-launch-copy>span:last-child{font-size:12.5px;color:var(--ink-2)}
+.focus-launch-actions{flex:none}
+.tk-actions{display:flex;gap:5px;margin-top:11px;padding-top:9px;border-top:1px solid var(--line)}
+.tk-actions .btn{height:25px;font-size:11.5px}
+#timer.focus-mode{inset:0;left:0;bottom:0;transform:none;z-index:100;max-width:none;width:100%;height:100dvh;border:0;border-radius:0;padding:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);box-shadow:none}
+.focus-top{width:100%;display:flex;align-items:center;justify-content:space-between;padding:20px 28px;border-bottom:1px solid var(--line)}
+.focus-top .mark{padding:0}
+.focus-center{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;width:min(760px,calc(100% - 36px));padding:35px 0 70px}
+.focus-label{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.16em;font-weight:700;color:var(--ink-3)}
+.focus-task{font-size:clamp(23px,4vw,38px);font-weight:650;letter-spacing:-.04em;line-height:1.2;margin-top:22px;max-width:700px}
+.focus-clock{font-size:clamp(76px,17vw,150px);font-weight:300;letter-spacing:-.075em;line-height:1.12;margin:24px 0 9px;font-variant-numeric:tabular-nums}
+.focus-meta{font-size:13px;color:var(--ink-2)}
+.focus-actions{display:flex;gap:9px;margin-top:32px}
+.focus-actions .btn{height:44px;padding:0 19px;font-size:14px}
+.focus-hint{font-size:12px;color:var(--ink-3);margin-top:28px}
+@media(max-width:650px){.homebar{align-items:flex-start;flex-direction:column;padding-top:18px}.home-title{font-size:21px}.home-actions{width:100%}.home-actions .btn{flex:1;justify-content:center}.focus-launch{align-items:flex-start;flex-direction:column}.focus-launch-actions{width:100%}.focus-launch-actions .btn{width:100%;justify-content:center}.focus-top{padding:14px 16px}.focus-center{padding-bottom:40px}.focus-clock{font-size:clamp(65px,20vw,110px)}}
+
 </style>
 </head>
 <body>
@@ -378,7 +405,7 @@ const INFO={
 
 /* ===================== state ===================== */
 const KEY='meandme_v1';
-let S=null,view='today',filt={subj:'',tier:''},sess=null,blocked=false,attnOpen=false,
+let S=null,view='board',focusOpen=false,filt={subj:'',tier:''},sess=null,blocked=false,attnOpen=false,
     mTier='flex',mSteps=[],mRepeat=null,upOpen='',showArch=false,UNDO=[],REDO=[],pal=null;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){blocked=true;return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){blocked=true}}
@@ -623,7 +650,7 @@ function toast(m,action){
   e.innerHTML=`<span class="msg">${esc(m)}</span>${action?`<button class="ub" data-a="${action.a}">${esc(action.label)}</button>`:''}`;
   e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),action?7000:4200);
 }
-function startTimer(id){if(S.timer)stopTimer(true);const t=S.tasks.find(x=>x.id===id);S.timer={id,start:Date.now(),baseMs:t?Math.max(0,+t.timerElapsedMs||0):0};save();paintTimer();render()}
+function startTimer(id){if(S.timer)stopTimer(true);const t=S.tasks.find(x=>x.id===id);if(!t)return;S.timer={id,start:Date.now(),baseMs:Math.max(0,+t.timerElapsedMs||0)};t.status='doing';focusOpen=true;save();render()}
 function stopTimer(re=true,quiet=false){
   if(!S.timer)return;const timer=S.timer,t=S.tasks.find(x=>x.id===timer.id);
   const base=Math.max(0,+timer.baseMs||0),total=base+Math.max(0,Date.now()-timer.start);
@@ -633,11 +660,16 @@ function stopTimer(re=true,quiet=false){
   S.timer=null;save();paintTimer();if(re)render();
 }
 function paintTimer(){
-  const el=$('#timer');if(!S||!S.timer){el.classList.remove('on');return}
+  const el=$('#timer');if(!S||!S.timer){el.classList.remove('on');el.innerHTML='';return}
   const t=S.tasks.find(x=>x.id===S.timer.id),s=Math.floor(((S.timer.baseMs||0)+Date.now()-S.timer.start)/1000);
-  el.classList.add('on');
-  el.innerHTML=`<span class="pulse"></span><span class="nm">${esc(t?t.title:'Focus')}</span><span class="el">${pad(Math.floor(s/60))}:${pad(s%60)}</span>
-  <button class="btn sm" data-a="tstop">Stop</button><button class="btn sm pri" data-a="tdone">${ic('check',13)} Done</button>`;
+  el.classList.add('on');el.classList.toggle('focus-mode',focusOpen);
+  el.innerHTML=focusOpen?`<div class="focus-top"><span class="mark"><span>M</span><b>Me&amp;Me</b></span><button class="btn" data-a="focusback">Back to board</button></div>
+    <div class="focus-center"><div class="focus-label"><span class="pulse"></span> FOCUS SESSION</div><div class="focus-task">${esc(t?t.title:'Focus')}</div><div class="focus-clock tnum">${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}</div>
+    <div class="focus-meta">${t?esc(subj(t.subject).name):'Unassigned'}${t?` · ${dur(rem(t))} remaining estimate`:''}</div>
+    <div class="focus-actions"><button class="btn" data-a="tstop">Stop &amp; log</button><button class="btn pri" data-a="tdone">${ic('check',15)} Complete task</button></div>
+    <div class="focus-hint">Stay with one task. The timer keeps running if you return to the board.</div></div>`:
+    `<span class="pulse"></span><span class="nm">${esc(t?t.title:'Focus')}</span><span class="el">${pad(Math.floor(s/60))}:${pad(s%60)}</span>
+    <button class="btn sm" data-a="focusopen">Expand</button><button class="btn sm" data-a="tstop">Stop</button><button class="btn sm pri" data-a="tdone">${ic('check',13)} Done</button>`;
 }
 setInterval(()=>{if(S&&S.timer){const b=$('#timer .el');if(b){const s=Math.floor(((S.timer.baseMs||0)+Date.now()-S.timer.start)/1000);b.textContent=`${pad(Math.floor(s/60))}:${pad(s%60)}`}}},1000);
 
@@ -691,7 +723,7 @@ function palRun(i){const it=pal.items[i];if(!it)return;closeModal();pal=null;it.
 
 /* ===================== views ===================== */
 function shell(body){
-  const nav=[['today','Today','today'],['upcoming','Upcoming','up'],['board','Board','board'],['review','Review','review'],['progress','Progress','chart']];
+  const nav=[['board','Board','board'],['today','Today','today'],['upcoming','Upcoming','up'],['review','Review','review'],['progress','Progress','chart']];
   const d=dueTopics().length,burn=S.tasks.filter(isBurn).length;
   return`<div class="app"><aside class="rail"><div class="mark"><span>M</span><b>Me&amp;Me</b></div>
   <button class="srch" data-a="pal">${ic('srch',14)}<span>Search</span><span class="kbd">${CMD} K</span></button>
@@ -769,10 +801,14 @@ function vBoard(){
   const arch=list.filter(isArch).length;
   if(!showArch)list=list.filter(t=>!isArch(t));
   const ord={must:0,deadline:1,flex:2};
+  const active=S.tasks.filter(t=>t.status==='doing'),queued=S.tasks.filter(t=>t.status==='queue');
   const sel=`<select data-c="fs" style="width:auto;height:32px;padding:0 8px"><option value="">All subjects</option>${S.subjects.map(s=>`<option value="${s.id}" ${filt.subj===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
   <select data-c="ft" style="width:auto;height:32px;padding:0 8px"><option value="">All priorities</option>${Object.entries(TIER).map(([k,v])=>`<option value="${k}" ${filt.tier===k?'selected':''}>${v}</option>`).join('')}</select>
   <button class="btn pri" data-a="new">${ic('plus',14)} New ticket</button>`;
-  return phead('Board',`${pl(list.length,'ticket')}<span class="sep">·</span>drag between columns ${I(INFO.tiers[1],INFO.tiers[0])}`,sel)
+  const focusTask=active[0]||queued[0];
+  const overview=`<section class="homebar"><div><div class="home-eyebrow">YOUR WORKSPACE · ${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}</div><div class="home-title">What are we working on?</div><div class="home-sub">${active.length?`${active.length} task${active.length===1?'':'s'} in progress`:queued.length?`${queued.length} tasks ready when you are`:'Your board is clear. Add something to begin.'}</div></div><div class="home-actions"><button class="btn" data-a="logquick">${ic('clock',14)} Log time</button><button class="btn pri" data-a="new">${ic('plus',14)} New task</button></div></section>
+    <section class="focus-launch"><div class="focus-launch-copy"><span class="focus-launch-kicker">${S.timer?'SESSION RUNNING':'READY WHEN YOU ARE'}</span><strong>${S.timer?esc((S.tasks.find(t=>t.id===S.timer.id)||{}).title||'Focus session'):'Start a focused session'}</strong><span>${S.timer?'Your timer is active. Open the large focus view whenever you need it.':'Choose a task below and start the timer. Your time is logged against that task.'}</span></div><div class="focus-launch-actions">${S.timer?`<button class="btn pri" data-a="focusopen">Open big timer</button>`:focusTask?`<button class="btn pri" data-a="tstart" data-id="${focusTask.id}">${ic('play',14)} Start ${esc(focusTask.title.slice(0,25))}</button>`:`<button class="btn pri" data-a="new">Create first task</button>`}</div></section>`;
+  return overview+phead('Board',`${pl(list.length,'ticket')}<span class="sep">·</span>drag between columns ${I(INFO.tiers[1],INFO.tiers[0])}`,sel)
   +`<div class="board">${COLS.map(([k,n])=>{
     const c=list.filter(t=>t.status===k).sort((a,b)=>(isBurn(b)-isBurn(a))||ord[a.tier]-ord[b.tier]||(a.due||'9').localeCompare(b.due||'9'));
     return`<section class="col" data-col="${k}"><h3>${n}<span class="cnt">${c.length}</span>${k==='done'&&arch?`<button class="btn sm quiet" style="margin-left:auto" data-a="arch">${showArch?'Hide':'Show'} ${arch} older${I(INFO.arch[1],INFO.arch[0])}</button>`:''}</h3>
@@ -792,7 +828,8 @@ function tk(t){
     ${st?`<span class="sep">·</span><span class="tnum">${st}</span>`:''}
     ${t.repeat?`<span title="Repeats">${ic('rep',11)}</span>`:''}
     ${t.postponed?`<span class="tag ${t.postponed>=3?'now':''}">${t.postponed}× postponed</span>`:''}
-    ${t.srs?'<span class="tag">SR</span>':''}${run?'<span class="tag must">running</span>':''}</div></article>`;
+    ${t.srs?'<span class="tag">SR</span>':''}${run?'<span class="tag must">running</span>':''}</div>
+    ${t.status!=='done'?`<div class="tk-actions"><button class="btn sm pri" data-a="tstart" data-id="${t.id}">${run?ic('clock',12):ic('play',12)} ${run?'Open timer':'Start'}</button><button class="btn sm" data-a="log15" data-id="${t.id}">+15m</button><button class="btn sm" data-a="log30" data-id="${t.id}">+30m</button></div>`:''}</article>`;
 }
 
 function vReview(){
@@ -1081,8 +1118,11 @@ document.addEventListener('click',e=>{
     case'log15':case'log30':{const m=a==='log15'?15:30,t=S.tasks.find(x=>x.id===id);if(!t)return;
       snap(`Logged ${m}m on “${t.title}”`);logTime(t,m);save();render();toast(`${m} min logged.`,{label:'Undo',a:'undo'});break}
     case'tstart':startTimer(id);break;
-    case'tstop':stopTimer();break;
-    case'tdone':{if(!S.timer)return;const i=S.timer.id,t=S.tasks.find(x=>x.id===i);
+    case'focusopen':focusOpen=true;paintTimer();break;
+    case'focusback':focusOpen=false;paintTimer();break;
+    case'logquick':{const t=S.tasks.find(x=>x.status==='doing')||S.tasks.find(x=>x.status==='queue');if(!t)return openModal();popover(el,`<b>Log time · ${esc(t.title)}</b><div class="opts"><button class="btn sm" data-a="log15" data-id="${t.id}">+15 min</button><button class="btn sm" data-a="log30" data-id="${t.id}">+30 min</button><button class="btn sm" data-a="edit" data-id="${t.id}">Choose another task</button></div>`);break}
+    case'tstop':focusOpen=false;stopTimer();break;
+    case'tdone':{if(!S.timer)return;const i=S.timer.id,t=S.tasks.find(x=>x.id===i);focusOpen=false;
       snap(`Finished “${t?t.title:''}”`);stopTimer(false,true);complete(i,true);
       toast('Finished, time logged.',{label:'Undo',a:'undo'});break}
     case'savetask':{
@@ -1228,7 +1268,7 @@ setInterval(()=>{
     catch(_){$('#root').innerHTML='<div class="app" style="grid-template-columns:1fr"><main><div class="card wrap" style="margin-top:40px"><div class="empty"><b>This share link is damaged</b>Ask for a fresh one.</div></div></main></div>'}
     return;
   }
-  init();render();
+  init();view='board';render();
 })();
 </script>
 </body>
