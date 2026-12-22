@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Me&amp;Me</title>
+<script src="https://unpkg.com/lucide@latest"></script>
 <style>
+[data-lucide="settings"]{width:16px;height:16px;display:inline-block;vertical-align:middle;stroke:currentColor;}
 /* ============================================================
    1. Chrome is grayscale. Hue only encodes urgency, subject or data.
    2. Explanations live behind an info button, never on the surface.
@@ -578,7 +580,7 @@ const ICO={
   dup:'<rect x="5.2" y="5.2" width="8" height="8" rx="1.6"/><path d="M10.8 5.2V4.3a1.6 1.6 0 0 0-1.6-1.6H4.3a1.6 1.6 0 0 0-1.6 1.6v4.9a1.6 1.6 0 0 0 1.6 1.6h.9"/>',
   sun:'<circle cx="8" cy="8" r="3"/><path d="M8 1.4v1.3M8 13.3v1.3M14.6 8h-1.3M2.7 8H1.4M12.7 3.3l-.9.9M4.2 11.8l-.9.9M12.7 12.7l-.9-.9M4.2 4.2l-.9-.9"/>',
 };
-const ic=(n,s=15)=>`<svg viewBox="0 0 16 16" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]||''}</svg>`;
+const ic=(n,s=15)=>n==='cog'?'<i data-lucide="settings" aria-hidden="true"></i>':`<svg viewBox="0 0 16 16" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]||''}</svg>`;
 const I=(text,title='')=>`<button class="i" data-a="info" data-t="${esc(title)}" data-x="${esc(text)}" aria-label="More information" aria-expanded="false">${ic('info',14)}</button>`;
 
 /* ===================== explanations ===================== */
@@ -1208,7 +1210,7 @@ function vShared(d){
 /* ===================== render ===================== */
 function render(){
   const v={today:vToday,upcoming:vUpcoming,board:vBoard,review:vReview,progress:vProgress,settings:vSettings}[view]();
-  $('#root').innerHTML=shell(v);paintTimer();wireDrag();closePop();
+  $('#root').innerHTML=shell(v);if(window.lucide&&window.lucide.createIcons)window.lucide.createIcons({attrs:{'stroke-width':1.7}});paintTimer();wireDrag();closePop();
 }
 function wireDrag(){
   document.querySelectorAll('.tk[draggable]').forEach(e=>{
