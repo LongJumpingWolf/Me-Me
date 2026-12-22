@@ -1125,15 +1125,43 @@ function vSettings(){
 }
 
 function vShared(d){
-  const COLS=[['queue','Queue'],['doing','In progress'],['waiting','Waiting'],['done','Done']];
-  return`<div class="app" style="grid-template-columns:1fr"><main>
-  ${phead(esc(d.n?d.n+'’s plan':'Shared plan'),`<span class="tag done">LIVE</span><span class="sep">·</span>Updated ${esc(d.updatedAt?new Date(d.updatedAt).toLocaleString():d.at)}<span class="sep">·</span>View only`)}
-  <div class="stats"><div class="st"><div class="lb">Last 7 days</div><div class="vl">${dur(d.w1)}</div></div>
-  <div class="st"><div class="lb">Active days</div><div class="vl">${d.a}<span style="font-size:15px;color:var(--ink-3)">/30</span></div></div>
-  <div class="st"><div class="lb">Topics held</div><div class="vl">${d.m}</div></div></div>
-  <div class="board">${COLS.map(([k,n])=>{const c=d.t.filter(x=>x.s===k);
-    return`<section class="col"><h3>${n}<span class="cnt">${c.length}</span></h3><div class="body">${c.map(x=>`<article class="tk ${x.p}"><div class="no">${esc(TIER[x.p]||'')}</div><div class="ti">${esc(x.k)}</div><div class="ft"><span class="tnum">${dur(x.e)} est</span>${x.d?`<span class="sep">·</span><span>due ${esc(x.d)}</span>`:''}</div></article>`).join('')||'<div class="empty" style="padding:18px 8px">Empty</div>'}</div></section>`}).join('')}</div>
-  <p style="margin-top:20px"><a href="${location.pathname}" class="btn">Open my own planner</a></p></main></div>`;
+  const tasks=Array.isArray(d.t)?d.t:[],history=Array.isArray(d.history)?d.history:[],subjects=Array.isArray(d.subjects)?d.subjects:[];
+  const total=tasks.length,done=tasks.filter(x=>x.s==='done').length,doing=tasks.filter(x=>x.s==='doing').length,waiting=tasks.filter(x=>x.s==='waiting').length,queued=tasks.filter(x=>x.s==='queue').length;
+  const mins=history.reduce((a,x)=>a+(+x.min||0),0),active=history.slice(-30).filter(x=>(+x.min||0)>=20||(+x.done||0)>0||(+x.reviews||0)>0).length;
+  const recent=history.slice(-30),maxMin=Math.max(60,...recent.map(x=>+x.min||0));
+  const bars=recent.map((x,i)=>{const h=Math.max(2,((+x.min||0)/maxMin)*96);return `<rect x="${19+i*19}" y="${128-h}" width="11" height="${h}" rx="3" fill="var(--viz-bar)" opacity="${(+x.min||0)?'.9':'.22'}"><title>${esc(x.d)} · ${dur(+x.min||0)}</title></rect>`}).join('');
+  const subjectRows=subjects.map(sub=>{const m=history.reduce((a,x)=>a+(+(x.bySubject&&x.bySubject[sub.id])||0),0);return{...sub,min:m}}).sort((a,b)=>b.min-a.min);
+  const maxSubject=Math.max(1,...subjectRows.map(x=>x.min));
+  const statusRows=[['In progress',doing],['Queued',queued],['Waiting',waiting],['Completed',done]];
+  const finished=tasks.filter(x=>x.s==='done').sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
+  const activeTasks=tasks.filter(x=>x.s!=='done').sort((a,b)=>({doing:0,waiting:1,queue:2}[a.s]??3)-({doing:0,waiting:1,queue:2}[b.s]??3));
+  const fmtDate=x=>x?new Date(x+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'}):'—';
+  const completion=total?Math.round(done/total*100):0;
+  const heat=history.slice(-84).map(x=>{const v=+x.min||0;return `<span title="${esc(x.d)} · ${dur(v)} · ${+x.done||0} completed" style="background:${v>=180?'var(--grn)':v>=90?'color-mix(in srgb,var(--grn) 65%,var(--surface))':v>=20?'color-mix(in srgb,var(--grn) 32%,var(--surface))':'var(--line)'}"></span>`}).join('');
+  return `<style>
+  .obs{max-width:1120px;margin:0 auto;padding:26px 0 70px}.obs-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.obs-k{font-size:10px;letter-spacing:.14em;font-weight:750;color:var(--ink-3)}.obs h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em;margin-top:5px}.obs-sub{color:var(--ink-2);font-size:13px;margin-top:5px}.obs-live{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-2);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:650}.obs-dot{width:7px;height:7px;border-radius:50%;background:var(--grn)}.obs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0}.obs-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px;min-width:0}.obs-label{font-size:11px;color:var(--ink-2)}.obs-value{font-size:25px;font-weight:680;letter-spacing:-.035em;margin-top:5px;font-variant-numeric:tabular-nums}.obs-hint{font-size:11px;color:var(--ink-3);margin-top:3px}.obs-section{margin-top:14px}.obs-section h2{font-size:14px;font-weight:650;margin-bottom:11px}.obs-two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);gap:12px}.obs-chart{width:100%;height:auto;display:block;margin-top:8px}.obs-heat{display:grid;grid-template-columns:repeat(21,1fr);gap:4px;margin:12px 0}.obs-heat span{height:13px;border-radius:3px}.obs-row{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:12px}.obs-track{height:7px;background:var(--line);border-radius:9px;overflow:hidden;flex:1}.obs-fill{height:100%;border-radius:9px;background:var(--viz-line)}.obs-task{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.obs-task:first-child{border-top:0}.obs-taskmain{min-width:0;flex:1}.obs-tasktitle{font-size:12.5px;font-weight:550;overflow-wrap:anywhere}.obs-meta{font-size:10.5px;color:var(--ink-3);margin-top:3px}.obs-pill{font-size:10px;border:1px solid var(--line-2);border-radius:5px;padding:2px 6px;white-space:nowrap;color:var(--ink-2)}.obs-foot{font-size:11px;color:var(--ink-3);margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}@media(max-width:700px){.obs{padding-top:18px}.obs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.obs-two{grid-template-columns:1fr}.obs-heat{gap:3px}.obs-heat span{height:11px}.obs-card{padding:13px}}
+  </style>
+  <div class="app" style="grid-template-columns:1fr"><main><div class="obs">
+    <div class="obs-head"><div><div class="obs-k">ME&amp;ME · PROGRESS OBSERVATORY</div><h1>${esc(d.n?d.n+'’s progress':'Study progress')}</h1><div class="obs-sub">A live, read-only view of activity, execution and consistency.</div></div><div class="obs-live"><span class="obs-dot"></span> LIVE · Updated ${esc(d.updatedAt?new Date(d.updatedAt).toLocaleString():d.at||'—')}</div></div>
+    <div class="obs-grid">
+      <div class="obs-card"><div class="obs-label">Study time · 90 days</div><div class="obs-value">${dur(mins)}</div><div class="obs-hint">Across ${active} active days in the latest 30 days</div></div>
+      <div class="obs-card"><div class="obs-label">Active days · 30 days</div><div class="obs-value">${active}/30</div><div class="obs-hint">Study, reviews or completed tasks</div></div>
+      <div class="obs-card"><div class="obs-label">Tasks completed</div><div class="obs-value">${done}</div><div class="obs-hint">${completion}% of current task list</div></div>
+      <div class="obs-card"><div class="obs-label">Review mastery</div><div class="obs-value">${d.m??0}</div><div class="obs-hint">Cards with 21+ day interval</div></div>
+    </div>
+    <div class="obs-two">
+      <section class="obs-card"><h2>Study activity · last 30 days</h2><div class="obs-hint">Daily logged minutes · hover bars for exact dates</div><svg class="obs-chart" viewBox="0 0 600 150" role="img" aria-label="Daily study minutes over the last 30 days"><line x1="14" y1="128" x2="585" y2="128" stroke="var(--line-2)"/><line x1="14" y1="76" x2="585" y2="76" stroke="var(--line)" stroke-dasharray="3 5"/>${bars}<text x="14" y="145" font-size="10" fill="var(--ink-3)">30 days ago</text><text x="585" y="145" text-anchor="end" font-size="10" fill="var(--ink-3)">Today</text></svg></section>
+      <section class="obs-card"><h2>Workload snapshot</h2><div class="obs-value">${total}</div><div class="obs-hint">Tickets in the current list</div>${statusRows.map(([n,v])=>`<div class="obs-row"><span style="width:82px">${n}</span><div class="obs-track"><div class="obs-fill" style="width:${total?Math.round(v/total*100):0}%"></div></div><b class="tnum">${v}</b></div>`).join('')}<div class="obs-hint" style="margin-top:14px">Completion share is based on the current task list, not a lifetime rate.</div></section>
+    </div>
+    <section class="obs-card obs-section"><h2>Consistency · last 12 weeks</h2><div class="obs-hint">Each square is one day. Stronger fill indicates more logged study time.</div><div class="obs-heat">${heat}</div><div class="obs-hint">${active} active days in the latest 30 days · ${dur(mins)} logged in the 90-day window.</div></section>
+    <div class="obs-two obs-section">
+      <section class="obs-card"><h2>Where the time went · 90 days</h2>${subjectRows.length?subjectRows.map(x=>`<div class="obs-row"><span style="width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.n)}</span><div class="obs-track"><div class="obs-fill" style="width:${Math.round(x.min/maxSubject*100)}%;background:${esc(x.color||'var(--viz-line)')}"></div></div><b class="tnum">${dur(x.min)}</b></div>`).join(''):'<div class="obs-hint">No subject activity recorded yet.</div>'}</section>
+      <section class="obs-card"><h2>Recent daily record</h2>${history.slice(-7).reverse().map(x=>`<div class="obs-row" style="margin:9px 0"><span style="width:68px">${fmtDate(x.d)}</span><b class="tnum" style="width:48px">${dur(+x.min||0)}</b><span class="obs-hint">${+x.done||0} tasks · ${+x.reviews||0} reviews</span></div>`).join('')}</section>
+    </div>
+    <section class="obs-card obs-section"><h2>Current work · ${activeTasks.length} open tickets</h2>${activeTasks.length?activeTasks.map(x=>`<div class="obs-task"><div class="obs-taskmain"><div class="obs-tasktitle">${esc(x.k)}</div><div class="obs-meta">${esc((subjects.find(s=>s.id===x.subject)||{}).n||'Uncategorised')} · ${dur(+x.logged||0)} logged of ${dur(+x.e||0)} estimated${x.d?' · Due '+fmtDate(x.d):''}${x.postponed?' · Postponed '+x.postponed+'×':''}</div></div><span class="obs-pill">${esc(x.s==='doing'?'In progress':x.s==='waiting'?'Waiting':'Queued')}</span></div>`).join(''):'<div class="obs-hint">No open tickets.</div>'}</section>
+    <section class="obs-card obs-section"><h2>Completed work · recent history</h2>${finished.length?finished.slice(0,12).map(x=>`<div class="obs-task"><div class="obs-taskmain"><div class="obs-tasktitle">${esc(x.k)}</div><div class="obs-meta">${esc((subjects.find(s=>s.id===x.subject)||{}).n||'Uncategorised')} · Completed ${fmtDate(x.doneAt)} · ${dur(+x.logged||0)} logged</div></div><span class="obs-pill">Done</span></div>`).join(''):'<div class="obs-hint">No completed tickets in the current task list yet.</div>'}</section>
+    <div class="obs-foot">Read-only live report · Shared task titles, status, study totals and daily activity. Private notes, review answers and personal settings are not included.</div>
+  </div></main></div>`;
 }
 
 /* ===================== render ===================== */
@@ -1335,9 +1363,11 @@ async function shareRpc(name,args){
 const shareRpcOk=v=>v===true||!!(v&&v.ok===true);
 const randomShareSecret=()=>{const b=new Uint8Array(32);crypto.getRandomValues(b);return b64(b)};
 function sharePayload(){
-  const s=stats();
-  return {n:S.settings.name||'',at:new Date().toISOString(),w1:s.w1,a:s.active,m:s.mastered,done:s.totalDone,
-    t:S.tasks.filter(t=>!isArch(t)).map(t=>({k:t.title,s:t.status,p:t.tier,e:t.est,d:t.due?fmtD(t.due):''}))};
+  const s=stats(),history=[];
+  for(let i=89;i>=0;i--){const date=addDays(today(),-i),l=S.log[date]||{};history.push({d:date,min:+l.min||0,done:+l.done||0,reviews:+l.reviews||0,good:+l.good||0,bySubject:l.bySubject||{}})}
+  return {n:S.settings.name||'',at:new Date().toISOString(),start:S.start,w1:s.w1,w0:s.w0,a:s.active,m:s.mastered,done:s.totalDone,totalMin:s.totalMin,acc:s.acc,days:s.days,delta:s.delta,
+    subjects:S.subjects.map(x=>({id:x.id,n:x.name,color:x.color})),history,
+    t:S.tasks.filter(t=>!isArch(t)).map(t=>({id:t.id,k:t.title,s:t.status,p:t.tier,e:t.est,logged:t.logged||0,d:t.due||'',created:t.created||'',doneAt:t.doneAt||'',subject:t.subject,postponed:t.postponed||0}))};
 }
 function scheduleShareSync(){
   if(!getShareState()||!shareBackend())return;
