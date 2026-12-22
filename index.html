@@ -79,6 +79,30 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ring);bo
 .chk input{width:15px;height:15px;accent-color:var(--ring);flex:none}
 .kbd{display:inline-block;font:inherit;font-size:10.5px;line-height:1.5;padding:0 4px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;color:var(--ink-3);background:var(--surface-2);min-width:17px;text-align:center}
 
+.home-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:26px 0 0;padding:15px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-2)}
+.home-summary span{display:flex;align-items:center;gap:5px}.home-summary b{font-size:15px;color:var(--ink);font-weight:650}.home-summary b.urgent{color:var(--red)}.home-summary i{width:3px;height:3px;border-radius:50%;background:var(--ink-3)}
+.home-next{margin-top:30px!important;margin-bottom:0!important}
+@media(max-width:600px){
+  main{padding-left:18px!important;padding-right:18px!important}
+  .homebar{padding-top:25px!important;margin-bottom:0!important}
+  .homebar .home-title{font-size:27px!important;margin-top:9px!important}
+  .homebar .home-sub{line-height:1.55!important;margin-top:10px!important}
+  .home-actions{display:flex!important;gap:12px!important;margin-top:22px!important}
+  .home-actions .btn{flex:1;min-height:48px!important;justify-content:center}
+  .home-summary{gap:10px 13px;margin-top:30px;padding:17px 0;font-size:11px}
+  .home-summary span{gap:4px}.home-summary b{font-size:14px}
+  .home-next{margin-top:34px!important;padding:16px!important}
+  .home-next-row{padding:15px 0!important;gap:11px!important}
+  .home-next-main strong{font-size:13px!important;line-height:1.45!important}
+  .home-next-row .btn{min-height:40px!important;padding:8px 12px!important}
+  .phd{margin-top:48px!important;padding-top:0!important}
+  .phd h1{font-size:24px!important}
+  .phd .sub{line-height:1.55!important;margin-top:8px!important}
+  .phd .acts{margin-top:18px!important;gap:10px!important}
+  .week-nav{display:flex;flex-wrap:wrap;gap:9px!important;margin:24px 0 17px!important}
+  .week-nav .week-range{order:-1;flex:0 0 100%;text-align:left!important;margin-bottom:7px}
+  .week-nav .btn{flex:1;min-width:0;min-height:46px!important;padding:8px 10px!important;font-size:12px!important}
+}
 .home-snapshot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:18px 0 12px}
 .home-metric{min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .home-metric span,.home-metric small{display:block;color:var(--ink-2);font-size:11px}
@@ -1029,14 +1053,9 @@ function vBoard(){
   const active=S.tasks.filter(t=>t.status==='doing'&&!isArch(t)),queued=S.tasks.filter(t=>t.status==='queue'&&!isArch(t));
   const todayKey=today(),dayLog=S.log[todayKey]||{},todayTasks=S.tasks.filter(t=>!isArch(t)&&t.status!=='done'&&t.due===todayKey),overdueTasks=S.tasks.filter(t=>!isArch(t)&&t.status!=='done'&&t.due&&t.due<todayKey).sort((a,b)=>(a.due||'').localeCompare(b.due||''));
   const nextTasks=[...overdueTasks,...todayTasks].slice(0,4),loggedToday=+dayLog.min||0;
-  const overview=`<section class="homebar"><div><div class="home-eyebrow">TODAY · ${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}</div><div class="home-title">Your day at a glance</div><div class="home-sub">${overdueTasks.length?`${overdueTasks.length} overdue task${overdueTasks.length===1?'':'s'} need attention`:todayTasks.length?`${todayTasks.length} task${todayTasks.length===1?'':'s'} due today`:active.length?`${active.length} task${active.length===1?'':'s'} in progress`:'No urgent tasks. Use the board to plan your next work.'}</div></div><div class="home-actions"><button class="btn" data-a="logquick">${ic('clock',14)} Log time</button><button class="btn pri" data-a="new">${ic('plus',14)} Add task</button></div></section>
-    <section class="home-snapshot">
-      <div class="home-metric"><span>Study time today</span><strong>${dur(loggedToday)}</strong><small>${loggedToday?'Time recorded so far':'No time logged yet'}</small></div>
-      <div class="home-metric"><span>Due today</span><strong>${todayTasks.length}</strong><small>${todayTasks.length?'Tasks scheduled for today':'Nothing scheduled'}</small></div>
-      <div class="home-metric"><span>Overdue</span><strong class="${overdueTasks.length?'urgent':''}">${overdueTasks.length}</strong><small>${overdueTasks.length?'Needs attention':'All caught up'}</small></div>
-      <div class="home-metric"><span>In progress</span><strong>${active.length}</strong><small>${queued.length} ready to start</small></div>
-    </section>
-    ${nextTasks.length?`<section class="home-next"><header><strong>What needs doing</strong><button class="btn sm quiet" data-a="go" data-v="today">See today ${ic('chev',12)}</button></header>${nextTasks.map(t=>`<div class="home-next-row"><span class="home-next-mark ${t.due<todayKey?'late':''}"></span><div class="home-next-main"><strong>${esc(t.title)}</strong><small>${esc(subj(t.subject).name)} · ${t.due<todayKey?'Overdue · ':''}${t.due?fmtD(t.due):'No due date'}</small></div><button class="btn sm pri" data-a="tstart" data-id="${t.id}">${S.timer&&S.timer.id===t.id?'Open':'Start'}</button></div>`).join('')}</section>`:''}
+  const overview=`<section class="homebar"><div><div class="home-eyebrow">TODAY · ${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})}</div><div class="home-title">Today</div><div class="home-sub">${overdueTasks.length?`${overdueTasks.length} overdue · needs attention`:todayTasks.length?`${todayTasks.length} tasks due today`:active.length?`${active.length} in progress`:'No urgent tasks'}</div></div><div class="home-actions"><button class="btn" data-a="logquick">${ic('clock',14)} Log time</button><button class="btn pri" data-a="new">${ic('plus',14)} Add task</button></div></section>
+    <div class="home-summary"><span><b>${dur(loggedToday)}</b> studied</span><i></i><span><b>${todayTasks.length}</b> due today</span><i></i><span><b class="${overdueTasks.length?'urgent':''}">${overdueTasks.length}</b> overdue</span><i></i><span><b>${active.length}</b> in progress</span></div>
+    ${nextTasks.length?`<section class="home-next"><header><strong>Priority tasks</strong><button class="btn sm quiet" data-a="go" data-v="today">See all ${ic('chev',12)}</button></header>${nextTasks.map(t=>`<div class="home-next-row"><span class="home-next-mark ${t.due<todayKey?'late':''}"></span><div class="home-next-main"><strong>${esc(t.title)}</strong><small>${esc(subj(t.subject).name)} · ${t.due<todayKey?'Overdue · ':''}${t.due?fmtD(t.due):'No due date'}</small></div><button class="btn sm pri" data-a="tstart" data-id="${t.id}">${S.timer&&S.timer.id===t.id?'Open':'Start'}</button></div>`).join('')}</section>`:''}
     ${S.timer?`<section class="home-running"><span>FOCUS SESSION RUNNING</span><strong>${esc((S.tasks.find(t=>t.id===S.timer.id)||{}).title||'Focus session')}</strong><button class="btn pri" data-a="focusopen">Open timer</button></section>`:''}`;
   const todayInWindow=boardWeekOffset===0;
   const weekLabel=`${fmtD(days[0])} – ${fmtD(days[6])}`;
