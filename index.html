@@ -392,6 +392,10 @@ tbody tr:hover{background:var(--surface-2)}
   .mbox header{padding:13px 14px}
 }
 
+
+.date-card{touch-action:none}
+.date-drag-ghost{position:fixed;left:0;top:0;z-index:120;pointer-events:none;padding:9px 12px;border:1px solid color-mix(in srgb,var(--ring) 55%,var(--line));border-radius:9px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.2);max-width:min(260px,70vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;will-change:transform}
+
 </style>
 </head>
 <body>
@@ -486,7 +490,7 @@ const INFO={
 
 /* ===================== state ===================== */
 const KEY='meandme_v1';
-let S=null,view='board',focusOpen=false,editBoardMode=false,filt={subj:'',tier:''},sess=null,blocked=false,attnOpen=false,
+let S=null,view='board',focusOpen=false,editBoardMode=false,suppressDayClick=false,filt={subj:'',tier:''},sess=null,blocked=false,attnOpen=false,
     mTier='flex',mSteps=[],mRepeat=null,upOpen='',showArch=false,UNDO=[],REDO=[],pal=null;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){blocked=true;return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){blocked=true}}
@@ -1056,7 +1060,45 @@ function wireDrag(){
       if(t.status==='done'&&t.doneAt&&S.log[t.doneAt])S.log[t.doneAt].done=Math.max(0,S.log[t.doneAt].done-1);
       t.status=to;t.doneAt=null;save();render();toast('Moved.',{label:'Undo',a:'undo'})})});
   if(editBoardMode){
-    let dateDragId=null;
+    let dateDragId=null, touchDrag=null, dragGhost=null, activeDrop=null;
+    const finishDateMove=(id,to)=>{
+      const task=S.tasks.find(x=>x.id===id);if(!task||!to||task.due===to)return false;
+      snap(`Moved “${task.title}” to ${fmtD(to)}`);
+      task.due=to;task.skip=null;save();render();
+      toast(`Moved to ${fmtD(to)}.`,{label:'Undo',a:'undo'});return true;
+    };
+    const clearTouchDrag=()=>{
+      if(dragGhost){dragGhost.remove();dragGhost=null}
+      if(activeDrop)activeDrop.classList.remove('date-target');
+      activeDrop=null;touchDrag=null;
+    };
+    document.querySelectorAll('[data-date-card]').forEach(card=>{
+      card.addEventListener('pointerdown',ev=>{
+        if(ev.pointerType==='mouse'||!ev.isPrimary)return;
+        touchDrag={id:card.dataset.dateCard,x:ev.clientX,y:ev.clientY,moved:false};
+      },{passive:true});
+    });
+    document.addEventListener('pointermove',ev=>{
+      if(!touchDrag||!ev.isPrimary)return;
+      const dx=ev.clientX-touchDrag.x,dy=ev.clientY-touchDrag.y;
+      if(!touchDrag.moved&&Math.hypot(dx,dy)<7)return;
+      if(!touchDrag.moved){
+        touchDrag.moved=true;dragGhost=document.createElement('div');
+        dragGhost.className='date-drag-ghost';dragGhost.textContent=document.querySelector(`[data-date-card="${touchDrag.id}"]`)?.textContent?.trim()||'Moving task';
+        document.body.appendChild(dragGhost);
+      }
+      ev.preventDefault();
+      if(dragGhost){dragGhost.style.transform=`translate3d(${ev.clientX+12}px,${ev.clientY+12}px,0)`;}
+      const hit=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-date-drop]');
+      if(hit!==activeDrop){if(activeDrop)activeDrop.classList.remove('date-target');activeDrop=hit;if(activeDrop)activeDrop.classList.add('date-target')}
+    },{passive:false});
+    document.addEventListener('pointerup',ev=>{
+      if(!touchDrag)return;
+      const state=touchDrag,to=activeDrop?.dataset.dateDrop;
+      if(state.moved){suppressDayClick=true;finishDateMove(state.id,to);setTimeout(()=>{suppressDayClick=false},0)}
+      clearTouchDrag();
+    });
+    document.addEventListener('pointercancel',clearTouchDrag);
     document.querySelectorAll('[data-date-card]').forEach(card=>{
       card.addEventListener('dragstart',ev=>{
         dateDragId=card.dataset.dateCard;
@@ -1074,10 +1116,7 @@ function wireDrag(){
         ev.preventDefault();ev.stopPropagation();
         document.querySelectorAll('[data-date-drop]').forEach(x=>x.classList.remove('date-target'));
         const id=ev.dataTransfer.getData('text/plain')||dateDragId,to=day.dataset.dateDrop;
-        const task=S.tasks.find(x=>x.id===id);if(!task||!to||task.due===to)return;
-        snap(`Moved “${task.title}” to ${fmtD(to)}`);
-        task.due=to;task.skip=null;save();render();
-        toast(`Moved to ${fmtD(to)}.`,{label:'Undo',a:'undo'});
+        finishDateMove(id,to);
       });
     });
   }
@@ -1189,7 +1228,7 @@ document.addEventListener('click',e=>{
     case'go':view=v;sess=null;attnOpen=false;render();scrollTo(0,0);break;
     case'attn':attnOpen=!attnOpen;render();break;
     case'editboard':editBoardMode=!editBoardMode;upOpen='';render();break;
-    case'upday':upOpen=upOpen===v?'':v;render();break;
+    case'upday':if(suppressDayClick){suppressDayClick=false;break}upOpen=upOpen===v?'':v;render();break;
     case'arch':showArch=!showArch;render();break;
     case'new':openModal();break;
     case'edit':openModal(id);break;
