@@ -828,7 +828,7 @@ function vProgress(){
   const s=stats();
   const days=[];for(let i=29;i>=0;i--){const k=addDays(today(),-i);days.push({k,m:(S.log[k]||{}).min||0})}
   const activity=days.map(d=>{const n=d.m;return {...d,level:n>=180?4:n>=120?3:n>=60?2:n>=20?1:0}});
-  const completed=S.tasks.filter(t=>t.status==='done'&&t.doneAt&&dbt(t.doneAt,today())<30&&t.est>0);
+  const completed=S.tasks.filter(t=>t.status==='done'&&t.doneAt&&dbt(t.doneAt,today())<30&&t.est>0&&(t.logged||0)>0);
   const estTotal=completed.reduce((a,t)=>a+t.est,0),actualTotal=completed.reduce((a,t)=>a+(t.logged||0),0);
   const estimateRatio=estTotal?actualTotal/estTotal:null;
   const ma=days.map((_,i)=>{const sl=days.slice(Math.max(0,i-6),i+1);return sl.reduce((a,x)=>a+x.m,0)/sl.length});
@@ -851,7 +851,7 @@ function vProgress(){
     ${st('Active days',`${s.active}<span style="font-size:15px;color:var(--ink-3)">/30</span>`,'not a streak, on purpose',INFO.active)}
     ${st('Topics held',s.mastered,'interval past 21 days',INFO.mastered)}
     ${st('Recall rate',s.acc===null?'—':s.acc+'%',s.acc===null?'no reviews graded yet':'target 85–90%',INFO.recall)}
-    ${st('Estimate accuracy',estimateRatio===null?'—':estimateRatio.toFixed(1)+'×',estimateRatio===null?'complete tickets to measure':'actual time ÷ estimated time', ['Compares logged time with the original estimates on tickets completed in the last 30 days. Around 1.0× means your estimates are matching reality.'])}</div>
+    ${st('Estimate accuracy',estimateRatio===null?'—':estimateRatio.toFixed(1)+'×',estimateRatio===null?'complete tickets to measure':'actual time ÷ estimated time', ['Estimate accuracy','Compares logged time with the original estimates on tickets completed in the last 30 days. Around 1.0× means your estimates are matching reality.'])}</div>
   <div class="card wrap" style="margin-top:12px"><h2>Consistency${I('Each square is one day. Darker means more focused minutes, not a streak score.','Activity map')}<span class="r">last 30 days</span></h2>
     <div class="pad"><div class="heatmap" role="img" aria-label="Thirty-day focus activity map">${activity.map(d=>`<i class="l${d.level}" title="${esc(fmtD(d.k))}: ${dur(d.m)} logged"></i>`).join('')}</div>
     <div class="ckey" style="margin:10px 0 0;justify-content:flex-end"><span>Less</span>${[0,1,2,3,4].map(n=>`<i style="background:${['var(--line)','#c8d9f3','#8db5e8','#4f8ed8','#245fae'][n]}"></i>`).join('')}<span>More</span></div></div></div>
