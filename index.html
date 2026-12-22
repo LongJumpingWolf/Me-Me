@@ -996,16 +996,12 @@ function vToday(){
   const acts=`<button class="btn" data-a="adjust">${ic('clock',14)} Adjust day</button><button class="btn pri" data-a="new">${ic('plus',14)} New ticket</button>`;
   const rows=p.items.map(it=>{
     const t=it.t,late=it.e>p.de;
-    const meta=it.kind==='review'
-      ?`<span class="tag">Review</span><span>${pl(dueTopics().length,'card')} due</span><span class="sep">·</span><span>${dur(it.min)}</span>`
-      :`<span class="tag ${it.kind}">${it.kind==='now'?'Do now':TIER[t.tier]}</span><span class="dot" style="background:${subj(t.subject).color}"></span><span>${esc(subj(t.subject).name)}</span><span class="sep">·</span><span>${dur(it.min)}</span>${t.due?`<span class="sep">·</span><span>due ${fmtD(t.due)}</span>`:''}${t.repeat?`<span class="sep">·</span><span>${ic('rep',11)}</span>`:''}${stepsOf(t)?`<span class="sep">·</span><span>${stepsOf(t)} steps</span>`:''}`;
-    const act=it.kind==='review'
-      ?`<button class="btn sm" data-a="startrev">Start</button>`
-      :`<button class="btn sm icon" data-a="tstart" data-id="${t.id}" title="Start focus timer">${ic('play',13)}</button>
+    const meta=`<span class="tag ${it.kind}">${it.kind==='now'?'Do now':TIER[t.tier]}</span><span class="dot" style="background:${subj(t.subject).color}"></span><span>${esc(subj(t.subject).name)}</span><span class="sep">·</span><span>${dur(it.min)}</span>${t.due?`<span class="sep">·</span><span>due ${fmtD(t.due)}</span>`:''}${t.repeat?`<span class="sep">·</span><span>${ic('rep',11)}</span>`:''}${stepsOf(t)?`<span class="sep">·</span><span>${stepsOf(t)} steps</span>`:''}`;
+    const act=`<button class="btn sm icon" data-a="tstart" data-id="${t.id}" title="Start focus timer">${ic('play',13)}</button>
         <button class="btn sm icon" data-a="menu" data-id="${t.id}" title="More">${ic('more',13)}</button>
         <button class="btn sm" data-a="done" data-id="${t.id}">${ic('check',13)} Done</button>`;
     return`<li class="pr ${it.kind}"><div class="tm tnum">${fmtT(it.s)}<br>${fmtT(it.e)}</div><div class="edge"></div>
-      <div><div class="ti">${it.kind==='review'?'Spaced review':esc(t.title)}</div><div class="mt">${meta}${late?'<span class="tag now">past day end</span>':''}</div>${t?stepsList(t):''}</div>
+      <div><div class="ti">${esc(t.title)}</div><div class="mt">${meta}${late?'<span class="tag now">past day end</span>':''}</div>${stepsList(t)}</div>
       <div class="acts">${act}${I(it.why,'Why this is here')}</div></li>`
       +(it.brk?`<li class="brk">${it.brk} min break</li>`:'');
   }).join('');
@@ -1020,7 +1016,6 @@ function vToday(){
   ${rows?`<ul class="plan">${rows}</ul>`:`<div class="empty"><b>${p.budget<=0?'The day is spent':'Nothing to schedule'}</b>${p.budget<=0?'You have hit capacity. Stop.':'Add a ticket, or take the evening back.'}${p.budget>0?`<div><button class="btn pri" data-a="new">${ic('plus',14)} New ticket</button></div>`:''}</div>`}</div>
   ${doneT.length?`<div class="card wrap" style="margin-top:12px"><h2>Finished today<span class="r">${doneT.length}</span></h2><ul class="plan">${doneT.map(t=>`<li class="pr fin"><div class="tm" style="color:var(--grn)">${ic('check',14)}</div><div class="edge"></div><div><div class="ti">${esc(t.title)}</div><div class="mt"><span>${dur(t.logged)} logged</span></div></div><div class="acts"><button class="btn sm" data-a="reopen" data-id="${t.id}">${ic('undo',13)} Reopen</button></div></li>`).join('')}</ul></div>`:''}`;
 }
-
 function vUpcoming(){
   const N=14,t0=today(),cap=S.settings.capacity;
   const rows=[];for(let i=0;i<N;i++){const d=addDays(t0,i);rows.push({d,...projectDay(d)})}
