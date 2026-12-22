@@ -79,6 +79,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ring);bo
 .chk input{width:15px;height:15px;accent-color:var(--ring);flex:none}
 .kbd{display:inline-block;font:inherit;font-size:10.5px;line-height:1.5;padding:0 4px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;color:var(--ink-3);background:var(--surface-2);min-width:17px;text-align:center}
 
+@media(max-width:600px){
+  .phd{padding-top:26px!important;margin-bottom:22px!important}
+  .phd h1{font-size:27px!important;letter-spacing:-.035em}
+  .phd .sub{font-size:13px!important;line-height:1.55!important;margin-top:9px!important}
+  .phd .acts{display:flex;gap:10px!important;margin-top:20px!important}
+  .phd .acts .btn{flex:1;min-height:48px!important;justify-content:center}
+  .meter{margin-top:25px!important}
+  .mrow{display:flex;flex-wrap:wrap;gap:8px 10px!important;margin-top:12px!important;font-size:11px!important;line-height:1.5}
+  .card.wrap{margin-top:26px!important;padding:18px!important}
+  .card.wrap h2{margin-bottom:15px!important}
+  .plan .pr{padding-top:16px!important;padding-bottom:16px!important}
+}
 .home-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:26px 0 0;padding:15px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-2)}
 .home-summary span{display:flex;align-items:center;gap:5px}.home-summary b{font-size:15px;color:var(--ink);font-weight:650}.home-summary b.urgent{color:var(--red)}.home-summary i{width:3px;height:3px;border-radius:50%;background:var(--ink-3)}
 .home-next{margin-top:30px!important;margin-bottom:0!important}
@@ -1009,7 +1021,7 @@ function vToday(){
   const doneT=S.tasks.filter(t=>t.doneAt===today());
   return phead('Today',sub,acts)
   +`<div class="meter ${p.over?'over':''}"><i style="width:${pct}%"></i></div>
-  <div class="mrow"><span class="tnum">${dur(p.logged)} logged today</span><span class="sep">·</span><span class="tnum">yesterday ${dur(y)}</span>${I(INFO.vsy[1],INFO.vsy[0])}<span style="margin-left:auto">${esc(line())}</span></div>
+  <div class="mrow"><span class="tnum">${dur(p.logged)} logged today</span><span class="sep">·</span><span class="tnum">yesterday ${dur(y)}</span><span class="sep">·</span><span class="tnum">${dur(stats().w1)} this week</span></div>
   ${S.demo?`<div class="attn" style="margin-top:14px"><div style="display:flex;align-items:center;gap:9px;padding:10px 14px;font-size:13px"><span class="sev info"></span>Demo data is loaded${I(INFO.demo[1],INFO.demo[0])}<button class="btn sm" style="margin-left:auto" data-a="cleardemo">Clear it</button></div></div>`:''}
   ${ins.length?`<div class="attn ${attnOpen?'open':''}"><button data-a="attn" aria-expanded="${attnOpen}"><span class="sev ${ins[0].l}"></span>${pl(ins.length,'thing')} need${ins.length>1?'':'s'} attention<span class="chev">${ic('chev',14)}</span></button>
     ${attnOpen?`<ul>${ins.map(c=>`<li><span class="sev ${c.l}"></span><span>${esc(c.h)}</span>${I(c.x,c.h)}</li>`).join('')}</ul>`:''}</div>`:''}
@@ -1715,7 +1727,7 @@ setInterval(()=>{
     catch(_){$('#root').innerHTML='<div class="app" style="grid-template-columns:1fr"><main><div class="card wrap" style="margin-top:40px"><div class="empty"><b>This share link is damaged</b>Ask for a fresh one.</div></div></main></div>'}
     return;
   }
-  init();view='board';render();
+  init();view='today';render();
 })();
 </script>
 </body>
