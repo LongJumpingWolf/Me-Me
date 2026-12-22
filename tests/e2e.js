@@ -13,7 +13,7 @@ let bad=0;const t=(n,c,d)=>{console.log((c?'ok   ':'FAIL ')+n+(d!==undefined&&d!
     t('boots to Today',await ev(`view`)==='today');
 
     /* ---- every view renders cleanly at desktop and phone width ---- */
-    for(const [w,h,m] of [[1280,800,false],[390,844,true]]){
+    for(const [w,h,m] of [[1280,800,false],[390,844,true],[360,740,true]]){
       await b.size(w,h,m);
       for(const v of ['today','upcoming','board','progress','settings']){
         await ev(`view='${v}';render()`);await b.wait(120);
@@ -22,6 +22,11 @@ let bad=0;const t=(n,c,d)=>{console.log((c?'ok   ':'FAIL ')+n+(d!==undefined&&d!
       }
     }
     t('no errors while rendering views',b.logs.length===0,JSON.stringify(b.logs));
+    /* phone: dialogs must rise above the bottom nav and the plan must not waste width */
+    await b.size(390,844,true);await ev(`view='today';render()`);
+    t('phone: dialog layer sits above the nav dock',await ev(`+getComputedStyle(document.querySelector('#modal')).zIndex>+getComputedStyle(document.querySelector('.rail')).zIndex`));
+    t('phone: nav dock fills its width (5 items, no empty slot)',await ev(`(()=>{const r=document.querySelector('.rail').getBoundingClientRect(),n=[...document.querySelectorAll('.rail .nv')].map(e=>e.getBoundingClientRect());return n.length===5&&Math.abs(n[4].right-r.right)<12`+`})()`));
+    t('phone: plan titles get most of the row',await ev(`(()=>{const e=document.querySelector('.pr .ti').getBoundingClientRect();return e.width>280})()`));
     await b.size(1280,800);
 
     /* ---- creating, undoing, completing, timing ---- */

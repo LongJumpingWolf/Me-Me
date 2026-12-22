@@ -86,42 +86,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ring);bo
 .chk input{width:15px;height:15px;accent-color:var(--ring);flex:none}
 .kbd{display:inline-block;font:inherit;font-size:10.5px;line-height:1.5;padding:0 4px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;color:var(--ink-3);background:var(--surface-2);min-width:17px;text-align:center}
 
-@media(max-width:600px){
-  .phd{padding-top:26px!important;margin-bottom:22px!important}
-  .phd h1{font-size:27px!important;letter-spacing:-.035em}
-  .phd .sub{font-size:13px!important;line-height:1.55!important;margin-top:9px!important}
-  .phd .acts{display:flex;gap:10px!important;margin-top:20px!important}
-  .phd .acts .btn{flex:1;min-height:48px!important;justify-content:center}
-  .meter{margin-top:25px!important}
-  .mrow{display:flex;flex-wrap:wrap;gap:8px 10px!important;margin-top:12px!important;font-size:11px!important;line-height:1.5}
-  .card.wrap{margin-top:26px!important;padding:18px!important}
-  .card.wrap h2{margin-bottom:15px!important}
-  .plan .pr{padding-top:16px!important;padding-bottom:16px!important}
-}
 .home-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:26px 0 0;padding:15px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-2)}
 .home-summary span{display:flex;align-items:center;gap:5px}.home-summary b{font-size:15px;color:var(--ink);font-weight:650}.home-summary b.urgent{color:var(--red)}.home-summary i{width:3px;height:3px;border-radius:50%;background:var(--ink-3)}
 .home-next{margin-top:30px!important;margin-bottom:0!important}
-@media(max-width:600px){
-  main{padding-left:18px!important;padding-right:18px!important}
-  .homebar{padding-top:25px!important;margin-bottom:0!important}
-  .homebar .home-title{font-size:27px!important;margin-top:9px!important}
-  .homebar .home-sub{line-height:1.55!important;margin-top:10px!important}
-  .home-actions{display:flex!important;gap:12px!important;margin-top:22px!important}
-  .home-actions .btn{flex:1;min-height:48px!important;justify-content:center}
-  .home-summary{gap:10px 13px;margin-top:30px;padding:17px 0;font-size:11px}
-  .home-summary span{gap:4px}.home-summary b{font-size:14px}
-  .home-next{margin-top:34px!important;padding:16px!important}
-  .home-next-row{padding:15px 0!important;gap:11px!important}
-  .home-next-main strong{font-size:13px!important;line-height:1.45!important}
-  .home-next-row .btn{min-height:40px!important;padding:8px 12px!important}
-  .phd{margin-top:48px!important;padding-top:0!important}
-  .phd h1{font-size:24px!important}
-  .phd .sub{line-height:1.55!important;margin-top:8px!important}
-  .phd .acts{margin-top:18px!important;gap:10px!important}
-  .week-nav{display:flex;flex-wrap:wrap;gap:9px!important;margin:24px 0 17px!important}
-  .week-nav .week-range{order:-1;flex:0 0 100%;text-align:left!important;margin-bottom:7px}
-  .week-nav .btn{flex:1;min-width:0;min-height:46px!important;padding:8px 10px!important;font-size:12px!important}
-}
 .home-snapshot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:18px 0 12px}
 .home-metric{min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .home-metric span,.home-metric small{display:block;color:var(--ink-2);font-size:11px}
@@ -183,7 +150,7 @@ main{min-width:0;padding:0 28px 110px}
     box-shadow:0 -8px 28px rgba(0,0,0,.12)
   }
   .mark,.srch,.uhist{display:none!important}
-  .rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;gap:3px}
+  .rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:3px}
   .rail nav,.rail .btm{display:contents}
   .nv,.rail .btm>.nv{
     position:relative;box-sizing:border-box;width:100%;min-width:0;min-height:54px;
@@ -576,6 +543,117 @@ tbody tr:hover{background:var(--surface-2)}
 .loose-hint{font-size:11.5px;color:var(--ink-3);font-weight:400;margin-top:2px}
 .loose-board>header .btn svg{transition:transform .15s}
 .loose-grid{align-items:start}
+
+/* ===== Phones (<=600px): the single source of truth. Hand-tuned per screen. ===== */
+.pr .tm{display:flex;flex-direction:column}.pr .tm .dash{display:none}
+.i{position:relative}.i::after{content:"";position:absolute;inset:-10px}
+@media(max-width:600px){
+  :root{--gut:16px}
+  html{-webkit-text-size-adjust:100%}
+  body{-webkit-tap-highlight-color:transparent}
+  main{padding:0 var(--gut) calc(100px + env(safe-area-inset-bottom))}
+
+  /* page header */
+  .phd{margin:0;padding:calc(env(safe-area-inset-top,0px) + 22px) 0 0;gap:10px}
+  .phd h1{font-size:26px;letter-spacing:-.03em;line-height:1.15}
+  .phd .sub{font-size:13px;line-height:1.5;margin-top:4px}
+  .phd .acts{width:100%;margin:8px 0 0;display:flex;gap:8px}
+  .phd .acts .btn{flex:1;min-width:0;justify-content:center;min-height:46px;border-radius:10px;font-size:14px}
+  .phd .acts select{flex:1 1 0;width:auto!important;min-width:0;height:46px!important;border-radius:10px}
+  .phd .acts select~.btn{flex:1 1 100%}
+  .meter{margin-top:18px}
+  .mrow{font-size:11.5px;gap:2px 8px;margin-top:10px}
+
+  /* cards and banners */
+  .card{border-radius:14px}
+  .card.wrap{margin-top:16px}
+  .card>h2{padding:14px 16px;min-height:50px}
+  .pad{padding:14px 16px}
+  .attn{margin-top:14px;border-radius:12px}
+  .attn>button{min-height:50px;padding:12px 16px}
+  .attn li{padding:12px 16px}
+
+  /* Today: the plan. Time range on top, title, meta, then full-width actions. */
+  .pr{grid-template-columns:3px minmax(0,1fr);column-gap:14px;row-gap:9px;padding:16px;align-items:start}
+  .pr .edge{grid-column:1;grid-row:1/span 3;align-self:stretch;min-height:0;width:3px}
+  .pr .tm{grid-column:2;grid-row:1;flex-direction:row;gap:5px;font-size:12px}
+  .pr .tm .dash{display:inline}
+  .pr>div:nth-child(3){grid-column:2;grid-row:2;min-width:0}
+  .pr .acts{grid-column:2;grid-row:3;display:flex;gap:8px;align-items:center;margin-top:2px}
+  .pr .acts .btn.sm{height:42px;min-height:42px;padding:0 14px;font-size:13.5px;border-radius:10px}
+  .pr .acts .btn.sm.icon{width:46px;padding:0;flex:none}
+  .pr .acts .btn.sm:not(.icon){flex:1;justify-content:center}
+  .pr .acts .i{width:22px;height:22px;margin-left:2px}
+  .pr .ti{font-size:15.5px;font-weight:600;line-height:1.35}
+  .pr .mt{gap:5px 9px;font-size:12px;margin-top:6px}
+  .pr .mt .sep{display:none}
+  .steps{margin-top:10px;gap:2px}
+  .steps li button{padding:7px 0;font-size:13.5px}
+  .brk{padding:0 16px;height:30px}
+
+  /* Board */
+  .week-nav{gap:8px;margin:18px 0 0}
+  .week-nav .week-range{order:-1;flex:0 0 100%;text-align:left;font-size:12.5px;margin-bottom:2px}
+  .week-nav .btn{flex:1;min-width:0;min-height:46px;font-size:13px;border-radius:10px;justify-content:center}
+  .week-nav .wl{display:none}
+  .week-board{grid-auto-columns:80vw;gap:10px;width:auto;margin-inline:calc(var(--gut)*-1);padding:2px var(--gut) 8px;scroll-padding-inline:var(--gut);scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .day-head{padding:12px 14px}
+  .day-head strong{font-size:19px}
+  .day-task-actions{display:flex;gap:8px;margin-top:10px}
+  .day-task-actions .btn{height:38px;min-height:38px;padding:0 14px;font-size:12.5px;border-radius:9px}
+  .loose-board{border-radius:14px;margin-top:20px}
+  .loose-board>header{padding:14px 16px}
+  .loose-grid{grid-template-columns:1fr;gap:8px;padding:10px}
+
+  /* Progress */
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+  .stats .st:last-child:nth-child(odd){grid-column:1/-1}
+  .st{padding:14px 15px;border-radius:14px}
+  .st .vl{font-size:26px}
+
+  /* Upcoming */
+  .upd{padding:14px 16px;row-gap:8px}
+  .upd .chips .tag{text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+  /* Settings */
+  .kbcard{display:none}
+  .sbj{min-height:48px}
+
+  /* bottom sheets: dialogs rise from the bottom, cover the dock, respect the home indicator */
+  #modal{z-index:120;padding:0;align-items:flex-end;background:rgba(8,8,10,.55)}
+  #modal .mbox{width:100%;max-width:none;margin:0;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 16px);border-radius:20px 20px 0 0;border-bottom:0;box-shadow:0 -12px 40px rgba(0,0,0,.35)}
+  #modal:not(.top) .mbox::before{content:"";display:block;flex:none;width:38px;height:4px;border-radius:2px;background:var(--line-2);margin:9px auto 0}
+  #modal .mbox header{padding:12px 18px 14px}
+  #modal .mbox header h2{font-size:16px}
+  #modal .mbox .bd{padding:16px 18px 20px}
+  #modal .mbox .fld{margin-bottom:16px}
+  #modal .mbox .seg button{min-height:44px;font-size:13px}
+  #modal .mbox footer{padding:12px 16px calc(12px + env(safe-area-inset-bottom));gap:8px;flex-wrap:wrap}
+  #modal .mbox footer .btn{min-height:46px;flex:1 1 0;justify-content:center;border-radius:10px}
+  #modal .mbox footer .btn.pri{flex:2 1 0}
+  #modal .mbox footer:has(.btn.dgr) .btn.pri{order:-1;flex:1 1 100%}
+  #modal.top{align-items:flex-start;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 0}
+  #modal.top .mbox{border-radius:16px;border-bottom:1px solid var(--line-2);max-height:calc(100dvh - 40px - env(safe-area-inset-top,0px))}
+  .pal .kbhint{display:none}
+  .pal .it{min-height:46px;padding:10px 12px}
+  .pal .it .sub{display:none}
+  .pal .res{max-height:calc(100dvh - 190px)}
+
+  /* floating layers sit above the dock and never run off the screen */
+  #pop{max-width:calc(100vw - 24px)}
+  #toast{z-index:140;bottom:calc(84px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);padding:10px 10px 10px 16px;border-radius:12px;font-size:13.5px}
+  #toast .ub{padding:7px 12px;min-height:34px}
+  #timer:not(.focus-mode){left:12px;right:12px;width:auto;max-width:none;transform:none;bottom:calc(80px + env(safe-area-inset-bottom));flex-wrap:wrap;gap:8px 10px;padding:12px 14px;border-radius:14px}
+  #timer:not(.focus-mode) .nm{flex:1 1 60%;min-width:0;max-width:none}
+  #timer:not(.focus-mode) .btn{flex:1 1 28%;justify-content:center;min-height:42px;border-radius:10px}
+
+  /* focus mode */
+  .focus-top{padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 14px}
+  .focus-actions{flex-direction:column;width:100%;max-width:340px;margin-top:28px;padding:0 20px;box-sizing:border-box}
+  .focus-actions .btn{width:100%;height:52px;justify-content:center;border-radius:12px;font-size:15px}
+  .focus-actions .btn.pri{order:-1}
+  .focus-task{padding:0 20px;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -952,9 +1030,9 @@ function drawPal(){
   items.forEach((it,i)=>{if(it.g!==g){g=it.g;html+=`<div class="gh">${esc(g)}</div>`}
     html+=`<button class="it ${i===pal.sel?'sel':''}" data-a="palrun" data-i="${i}">${ic(it.i,15)}<span>${esc(it.t)}</span>${it.s?`<span class="sub">${esc(it.s)}</span>`:''}</button>`});
   $('#modal').innerHTML=`<div class="mbox pal" role="dialog" aria-modal="true" style="max-width:560px">
-    <input id="palq" placeholder="Search tickets and cards, or run a command" value="${esc(pal.q)}" autocomplete="off" spellcheck="false">
+    <input id="palq" placeholder="Search tickets or run a command" value="${esc(pal.q)}" autocomplete="off" spellcheck="false">
     <div class="res">${html||'<div class="empty" style="padding:26px">No matches</div>'}</div>
-    <div class="ft"><span><span class="kbd">↑</span><span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span><span class="kbd">esc</span> close</span></div></div>`;
+    <div class="ft kbhint"><span><span class="kbd">↑</span><span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span><span class="kbd">esc</span> close</span></div></div>`;
   $('#modal').classList.add('on');$('#modal').classList.add('top');
   const inp=$('#palq');inp.focus();inp.setSelectionRange(pal.q.length,pal.q.length);
   const sel=$('.pal .it.sel');if(sel&&sel.scrollIntoView)sel.scrollIntoView({block:'nearest'});
@@ -991,7 +1069,7 @@ function vToday(){
     const act=`<button class="btn sm icon" data-a="tstart" data-id="${t.id}" title="Start focus timer">${ic('play',13)}</button>
         <button class="btn sm icon" data-a="menu" data-id="${t.id}" title="More">${ic('more',13)}</button>
         <button class="btn sm" data-a="done" data-id="${t.id}">${ic('check',13)} Done</button>`;
-    return`<li class="pr ${it.kind}"><div class="tm tnum">${fmtT(it.s)}<br>${fmtT(it.e)}</div><div class="edge"></div>
+    return`<li class="pr ${it.kind}"><div class="tm tnum"><span>${fmtT(it.s)}</span><span class="dash">–</span><span>${fmtT(it.e)}</span></div><div class="edge"></div>
       <div><div class="ti">${esc(t.title)}</div><div class="mt">${meta}${late?'<span class="tag now">past day end</span>':''}</div>${stepsList(t)}</div>
       <div class="acts">${act}${I(it.why,'Why this is here')}</div></li>`
       +(it.brk?`<li class="brk">${it.brk} min break</li>`:'');
@@ -1021,7 +1099,7 @@ function vUpcoming(){
     return`<li><div class="upd ${cls} ${wd===0||wd===6?'wknd':''} ${editBoardMode?'date-drop':''}" data-a="upday" data-v="${r.d}" data-date-drop="${r.d}">
       <div class="d">${nm}<small>${parse(r.d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</small></div>
       <div class="ld"><div class="track"><i style="width:${pct}%"></i></div><span class="tnum">${r.min?dur(r.min):'—'}</span></div>
-      <div class="chips">${editBoardMode?r.dues.map(t=>`<span class="date-card ${isBurn(t)?'now':t.tier}" draggable="true" data-date-card="${t.id}" title="Drag to another date">⋮⋮ ${esc(t.title.slice(0,34))}</span>`).join(''):r.dues.map(t=>`<span class="tag ${isBurn(t)?'now':t.tier}">due: ${esc(t.title.slice(0,28))}</span>`).join('')}
+      <div class="chips">${editBoardMode?r.dues.map(t=>`<span class="date-card ${isBurn(t)?'now':t.tier}" draggable="true" data-date-card="${t.id}" title="Drag to another date">⋮⋮ ${esc(t.title.slice(0,34))}</span>`).join(''):r.dues.map(t=>`<span class="tag ${isBurn(t)?'now':t.tier}">due: ${esc(t.title.slice(0,60))}</span>`).join('')}
         ${r.min>cap?`<span class="tag now">over capacity</span>`:''}
         ${!r.min&&!r.dues.length?'<span style="color:var(--ink-3)">clear</span>':''}</div></div>
     ${upOpen===r.d?`<div class="updet">${r.items.length?`${r.items.map(x=>`<div><span class="dot" style="background:${subj(x.t.subject).color}"></span>${esc(x.t.title)}<span class="sep">·</span><span class="tnum">${dur(x.min)}</span><span class="sep">·</span>${esc(x.why)}</div>`).join('')}`:'<div>Nothing committed. This is where flexible work goes.</div>'}</div>`:''}</li>`}).join('')}
@@ -1055,7 +1133,7 @@ function vBoard(){
   const loose=list.filter(t=>!t.due&&t.status!=='done').sort(sort);
   const shownLoose=unscheduledOpen?loose:loose.slice(0,4);
   return running+phead('Board',`${pl(list.length,'ticket')}<span class="sep">·</span>7-day rolling view <span class="sep">·</span>drag tickets between days`,sel)
-    +`<div class="week-nav"><button class="btn" data-a="boardweek" data-v="-1"><span style="display:inline-flex;transform:scaleX(-1)">${ic('chev',13)}</span> Previous 7 days</button><div class="week-range">${weekLabel}${todayInWindow?' · Today first':''}</div><button class="btn" data-a="boardweek" data-v="1">Next 7 days ${ic('chev',13)}</button><button class="btn quiet" data-a="boardtoday" ${todayInWindow?'disabled':''}>Today</button></div>
+    +`<div class="week-nav"><button class="btn" data-a="boardweek" data-v="-1"><span style="display:inline-flex;transform:scaleX(-1)">${ic('chev',13)}</span> Previous<span class="wl"> 7 days</span></button><div class="week-range">${weekLabel}${todayInWindow?' · Today first':''}</div><button class="btn" data-a="boardweek" data-v="1">Next<span class="wl"> 7 days</span> ${ic('chev',13)}</button><button class="btn quiet" data-a="boardtoday" ${todayInWindow?'disabled':''}>Today</button></div>
     <div class="week-board">${dayCols}</div>
     ${loose.length?`<section class="loose-board"><header><div><strong>Unscheduled · Parking lot</strong><div class="loose-hint">Quick-capture tasks to organise and schedule later. Drag one onto a day when you're ready.</div></div><button class="btn sm" data-a="unscheduledtoggle" aria-expanded="${unscheduledOpen}">${unscheduledOpen?'Show less':'Show all'} · ${loose.length} ${ic('chev',12)}</button></header><div class="loose-grid">${shownLoose.map(t=>`<article class="day-task ${t.status==='done'?'is-done':''}" draggable="true" data-date-card="${t.id}" data-a="edit" data-id="${t.id}" style="--subject:${subj(t.subject).color}"><div class="day-task-top"><span class="day-status">${t.status==='doing'?'In progress':t.status==='waiting'?'Waiting':'Queue'}</span><span class="day-priority">${esc(TIER[t.tier]||'')}</span></div><div class="day-task-title">${esc(t.title)}</div><div class="day-task-meta"><i style="background:${subj(t.subject).color}"></i>${esc(subj(t.subject).name)}</div></article>`).join('')}</div></section>`:''}`;
 }
@@ -1086,17 +1164,17 @@ function vProgress(){
   const estTotal=completed.reduce((a,t)=>a+t.est,0),actualTotal=completed.reduce((a,t)=>a+(t.logged||0),0);
   const estimateRatio=estTotal?actualTotal/estTotal:null;
   const ma=days.map((_,i)=>{const sl=days.slice(Math.max(0,i-6),i+1);return sl.reduce((a,x)=>a+x.m,0)/sl.length});
-  const W=760,H=190,PL=38,PB=22,PT=8,PR=8,pw=W-PL-PR,ph=H-PT-PB;
-  const peak=Math.max(S.settings.capacity,...days.map(d=>d.m),1);
-  const top=Math.max(60,Math.ceil(peak/60)*60),yS=v=>PT+ph-v/top*ph,band=pw/30,bw=Math.min(24,band-2);
+  const N=innerWidth<=600?14:30,cd=days.slice(-N),mc=ma.slice(-N),W=N===14?340:760,H=N===14?210:190,PL=38,PB=22,PT=8,PR=8,pw=W-PL-PR,ph=H-PT-PB;
+  const peak=Math.max(S.settings.capacity,...cd.map(d=>d.m),1);
+  const top=Math.max(60,Math.ceil(peak/60)*60),yS=v=>PT+ph-v/top*ph,band=pw/N,bw=Math.min(24,band-2);
   const bar=(x,y,w,h,r)=>{r=Math.min(r,w/2,h);return`M${x} ${y+h}L${x} ${y+r}Q${x} ${y} ${x+r} ${y}L${x+w-r} ${y}Q${x+w} ${y} ${x+w} ${y+r}L${x+w} ${y+h}Z`};
-  const bars=days.map((d,i)=>{const h=Math.max(d.m?1.5:0,d.m/top*ph);if(!h)return'';
-    const x=PL+i*band+(band-bw)/2;return`<path d="${bar(x,yS(d.m),bw,h,4)}" fill="${i===29?'var(--viz-line)':'var(--viz-bar)'}"/>`}).join('');
-  const hit=days.map((d,i)=>`<rect x="${PL+i*band}" y="${PT}" width="${band}" height="${ph}" fill="transparent" data-tip="${esc(parse(d.k).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))} — <b>${d.m} min</b>"/>`).join('');
-  const pts=ma.map((v,i)=>`${(PL+i*band+band/2).toFixed(1)},${yS(v).toFixed(1)}`).join(' ');
+  const bars=cd.map((d,i)=>{const h=Math.max(d.m?1.5:0,d.m/top*ph);if(!h)return'';
+    const x=PL+i*band+(band-bw)/2;return`<path d="${bar(x,yS(d.m),bw,h,4)}" fill="${i===N-1?'var(--viz-line)':'var(--viz-bar)'}"/>`}).join('');
+  const hit=cd.map((d,i)=>`<rect x="${PL+i*band}" y="${PT}" width="${band}" height="${ph}" fill="transparent" data-tip="${esc(parse(d.k).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))} — <b>${d.m} min</b>"/>`).join('');
+  const pts=mc.map((v,i)=>`${(PL+i*band+band/2).toFixed(1)},${yS(v).toFixed(1)}`).join(' ');
   const ticks=[0,top/2,top].map(v=>`<line x1="${PL}" y1="${yS(v)}" x2="${W-PR}" y2="${yS(v)}" stroke="${v===0?'var(--viz-base)':'var(--viz-grid)'}" stroke-width="1"/><text x="${PL-8}" y="${yS(v)+3.5}" text-anchor="end" font-size="10" fill="var(--ink-3)" style="font-variant-numeric:tabular-nums">${v===0?'0':Math.round(v/60)+'h'}</text>`).join('');
   const capY=yS(Math.min(S.settings.capacity,top));
-  const xl=[0,15,29].map(i=>`<text x="${PL+i*band+band/2}" y="${H-6}" text-anchor="${i===0?'start':i===29?'end':'middle'}" font-size="10" fill="var(--ink-3)">${fmtD(days[i].k)}</text>`).join('');
+  const xl=[0,N>>1,N-1].map(i=>`<text x="${PL+i*band+band/2}" y="${H-6}" text-anchor="${i===0?'start':i===N-1?'end':'middle'}" font-size="10" fill="var(--ink-3)">${fmtD(cd[i].k)}</text>`).join('');
   const st=(lb,vl,dl,info,cls='')=>`<div class="st"><div class="lb">${lb}${I(info[1],info[0])}</div><div class="vl">${vl}</div>${dl?`<div class="dl ${cls}">${dl}</div>`:''}</div>`;
   const bs=bySubject(30),bmax=Math.max(1,...bs.map(x=>x.min));
   return phead('Progress',`${pl(s.days,'day')} in<span class="sep">·</span>measured against you, never against the class ${I(INFO.vsy[1],INFO.vsy[0])}`)
@@ -1107,9 +1185,9 @@ function vProgress(){
   <div class="card wrap" style="margin-top:12px"><h2>Consistency${I('Each square is one day. Darker means more focused minutes, not a streak score.','Activity map')}<span class="r">last 30 days</span></h2>
     <div class="pad"><div class="heatmap" role="img" aria-label="Thirty-day focus activity map">${activity.map(d=>`<i class="l${d.level}" title="${esc(fmtD(d.k))}: ${dur(d.m)} logged"></i>`).join('')}</div>
     <div class="ckey" style="margin:10px 0 0;justify-content:flex-end"><span>Less</span>${[0,1,2,3,4].map(n=>`<i style="background:${['var(--line)','#c8d9f3','#8db5e8','#4f8ed8','#245fae'][n]}"></i>`).join('')}<span>More</span></div></div></div>
-  <div class="card wrap" style="margin-top:12px"><h2>Daily focus minutes${I(INFO.chart[1],INFO.chart[0])}<span class="r">last 30 days</span></h2>
+  <div class="card wrap" style="margin-top:12px"><h2>Daily focus minutes${I(INFO.chart[1],INFO.chart[0])}<span class="r">last ${N} days</span></h2>
   <div class="chart"><div class="ckey"><span><i style="background:var(--viz-bar)"></i>minutes logged</span><span><i class="ln" style="background:var(--viz-line)"></i>7-day average</span><span><i class="ln" style="background:var(--viz-base)"></i>capacity ${dur(S.settings.capacity)}</span></div>
-  <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;overflow:visible" role="img" aria-label="Daily focus minutes over the last 30 days">
+  <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;overflow:visible" role="img" aria-label="Daily focus minutes over the last ${N} days">
   ${ticks}<line x1="${PL}" y1="${capY}" x2="${W-PR}" y2="${capY}" stroke="var(--viz-base)" stroke-width="1"/>
   ${bars}<polyline points="${pts}" fill="none" stroke="var(--viz-line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   ${xl}${hit}</svg></div></div>
@@ -1155,9 +1233,9 @@ function vSettings(){
     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
     <div class="note" style="margin-bottom:12px">${pl(S.tasks.length,'ticket')}<span class="sep">·</span>${pl(s.days,'day')} of history${blocked?'<span class="sep">·</span><span style="color:var(--red)">browser storage is blocked, nothing will persist</span>':''}</div>
     <div style="display:flex;gap:7px;flex-wrap:wrap">${S.demo?'<button class="btn" data-a="cleardemo">Clear demo data</button>':''}<button class="btn dgr" data-a="wipe">${ic('trash',14)} Erase everything</button></div>
-    <div class="note" style="margin-top:10px">${ic('undo',13)} Everything on this page is undoable, including erasing and importing.${I(INFO.undo[1],INFO.undo[0])}</div>
+    <div class="note" style="margin-top:10px;flex-wrap:nowrap;align-items:flex-start"><span style="flex:none;padding-top:1px">${ic('undo',13)}</span><span style="flex:1;min-width:0">Everything on this page is undoable, including erasing and importing. ${I(INFO.undo[1],INFO.undo[0])}</span></div>
   </div></div></div></div>
-  <div class="card wrap" style="margin-top:12px"><h2>Keyboard</h2><div class="pad"><div class="note" style="gap:16px">
+  <div class="card wrap kbcard" style="margin-top:12px"><h2>Keyboard</h2><div class="pad"><div class="note" style="gap:16px">
     ${[[CMD+' K','Search and commands'],[CMD+' Z','Undo'],['N','New ticket'],['1–4','Switch view'],['F','Start the first task'],['Esc','Close']].map(([k,v])=>`<span><span class="kbd">${esc(k)}</span> ${esc(v)}</span>`).join('')}
   </div></div></div>`;
 }
