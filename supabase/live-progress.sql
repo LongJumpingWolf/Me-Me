@@ -13,6 +13,12 @@ create table if not exists public.meandme_progress_shares (
 alter table public.meandme_progress_shares enable row level security;
 revoke all on public.meandme_progress_shares from anon, authenticated, public;
 
+-- Older versions of these functions may return a different type, which Postgres refuses to
+-- replace in place. Dropping them first makes this file safe to re-run. Stored data is not affected.
+drop function if exists public.publish_meandme_progress(text, text, jsonb);
+drop function if exists public.get_meandme_progress(text);
+drop function if exists public.revoke_meandme_progress(text, text);
+
 create or replace function public.publish_meandme_progress(
   p_token text,
   p_owner_key text,
