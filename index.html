@@ -127,19 +127,19 @@ main{min-width:0;padding:0 28px 110px}
     box-shadow:0 -8px 28px rgba(0,0,0,.12)
   }
   .mark,.srch,.uhist{display:none!important}
-  .rail nav{display:flex;flex:1;min-width:0;align-items:stretch;justify-content:space-around;gap:2px}
+  .rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;gap:3px}
+  .rail nav,.rail .btm{display:contents}
   .nv,.rail .btm>.nv{
-    flex:1;min-width:0;min-height:51px;padding:6px 2px 5px;margin:0;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-    border-radius:10px;font-size:10px;line-height:1.1;font-weight:550;
-    text-align:center;white-space:nowrap
+    position:relative;box-sizing:border-box;width:100%;min-width:0;min-height:54px;
+    padding:7px 1px 6px;margin:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:5px;border-radius:11px;
+    font-size:10px;line-height:1.1;font-weight:550;text-align:center;white-space:normal
   }
-  .nv svg{width:20px;height:20px}
-  .nv span.lbl{display:block!important;font-size:10px;line-height:1.1}
-  .nv .cnt{position:absolute;margin:0 0 0 25px;transform:translateY(-11px);font-size:9px;padding:1px 5px}
+  .nv svg{width:21px;height:21px;flex:none}
+  .nv span.lbl{display:block!important;width:100%;max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap;font-size:9.5px;line-height:1.1;letter-spacing:-.25px}
+  .nv .cnt{position:absolute;top:2px;right:5px;margin:0;font-size:8px;padding:1px 4px}
   .nv.on{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2)}
-  .rail .btm{display:flex;flex:1;min-width:0;margin:0;padding:0;border:0;align-items:stretch}
-  .rail .btm>.nv{width:100%}
+  .rail .btm{min-width:0;margin:0;padding:0;border:0}
   main{padding:0 13px calc(100px + env(safe-area-inset-bottom))}
   .phd{padding-top:19px;gap:11px}
   .phd h1{font-size:23px}
@@ -559,7 +559,7 @@ const ICO={
   board:'<rect x="2.5" y="3" width="3.6" height="10" rx="1"/><rect x="7.9" y="3" width="3.6" height="7" rx="1"/>',
   review:'<path d="M13.5 8a5.5 5.5 0 1 1-1.7-4"/><path d="M13.5 1.5V4h-2.6"/>',
   chart:'<path d="M2.5 13.5h11"/><rect x="3.5" y="8" width="2.4" height="3.5" rx=".8"/><rect x="7" y="5" width="2.4" height="6.5" rx=".8"/><rect x="10.5" y="2.8" width="2.4" height="8.7" rx=".8"/>',
-  cog:'<circle cx="8" cy="8" r="2.1"/><path d="M8 1.9v1.4M8 12.7v1.4M14.1 8h-1.4M3.3 8H1.9M12.3 3.7l-1 1M4.7 11.3l-1 1M12.3 12.3l-1-1M4.7 4.7l-1-1"/>',
+  cog:'<path d="M6.6 1.7h2.8l.5 1.6 1.2.7 1.6-.4 1.4 2.4-1.1 1.2v1.4l1.1 1.2-1.4 2.4-1.6-.4-1.2.7-.5 1.6H6.6l-.5-1.6-1.2-.7-1.6.4-1.4-2.4L3 8.6V7.2L1.9 6l1.4-2.4 1.6.4 1.2-.7z"/><circle cx="8" cy="7.9" r="2.1"/>',
   info:'<circle cx="8" cy="8" r="6.2"/><path d="M8 7.3v3.9M8 5.1h.01"/>',
   plus:'<path d="M8 3.4v9.2M3.4 8h9.2"/>',
   check:'<path d="M3.4 8.4l3.1 3.1 6.1-6.6"/>',
