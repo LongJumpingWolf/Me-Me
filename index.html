@@ -650,7 +650,7 @@ function toast(m,action){
   e.innerHTML=`<span class="msg">${esc(m)}</span>${action?`<button class="ub" data-a="${action.a}">${esc(action.label)}</button>`:''}`;
   e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),action?7000:4200);
 }
-function startTimer(id){if(S.timer)stopTimer(true);const t=S.tasks.find(x=>x.id===id);if(!t)return;S.timer={id,start:Date.now(),baseMs:Math.max(0,+t.timerElapsedMs||0)};t.status='doing';focusOpen=true;save();render()}
+function startTimer(id){if(S.timer&&S.timer.id===id){focusOpen=true;paintTimer();return}if(S.timer)stopTimer(true);const t=S.tasks.find(x=>x.id===id);if(!t)return;S.timer={id,start:Date.now(),baseMs:Math.max(0,+t.timerElapsedMs||0)};t.status='doing';focusOpen=true;save();render()}
 function stopTimer(re=true,quiet=false){
   if(!S.timer)return;const timer=S.timer,t=S.tasks.find(x=>x.id===timer.id);
   const base=Math.max(0,+timer.baseMs||0),total=base+Math.max(0,Date.now()-timer.start);
@@ -671,7 +671,7 @@ function paintTimer(){
     `<span class="pulse"></span><span class="nm">${esc(t?t.title:'Focus')}</span><span class="el">${pad(Math.floor(s/60))}:${pad(s%60)}</span>
     <button class="btn sm" data-a="focusopen">Expand</button><button class="btn sm" data-a="tstop">Stop</button><button class="btn sm pri" data-a="tdone">${ic('check',13)} Done</button>`;
 }
-setInterval(()=>{if(S&&S.timer){const b=$('#timer .el');if(b){const s=Math.floor(((S.timer.baseMs||0)+Date.now()-S.timer.start)/1000);b.textContent=`${pad(Math.floor(s/60))}:${pad(s%60)}`}}},1000);
+setInterval(()=>{if(S&&S.timer){const s=Math.floor(((S.timer.baseMs||0)+Date.now()-S.timer.start)/1000),small=$('#timer .el'),big=$('#timer .focus-clock');if(small)small.textContent=`${pad(Math.floor(s/60))}:${pad(s%60)}`;if(big)big.textContent=`${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`}},1000);
 
 /* ===================== command palette ===================== */
 const ACTIONS=()=>[
@@ -1243,7 +1243,7 @@ document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k==='n'){e.preventDefault();openModal()}
   else if(k==='/'){e.preventDefault();openPal()}
-  else if('12345'.includes(e.key)){view=['today','upcoming','board','review','progress'][+e.key-1];sess=null;render()}
+  else if('12345'.includes(e.key)){view=['board','today','upcoming','review','progress'][+e.key-1];sess=null;render()}
   else if(k==='f'){const b=document.querySelector('.pr [data-a=tstart]');if(b){e.preventDefault();b.click()}}
 });
 addEventListener('scroll',closePop,true);addEventListener('resize',closePop);
