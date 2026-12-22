@@ -44,14 +44,14 @@ The repository is connected to Vercel: every push to `main` deploys to productio
 
 ## Design system
 
-`styles.css` is organised around tokens: one type family (Inter, self-hosted in `fonts/`), one type scale, a 4px spacing scale, three radii, and a neutral palette where colour is reserved for meaning (urgency, subject, data). Every colour pairing meets WCAG AA. Phones get a bottom navigation bar, bottom-sheet dialogs and 44px touch targets.
+The look is called **Cockpit**: your day as an instrument panel. `styles.css` is organised around tokens with two themes, **Night** (default on dark systems) and **Day**. Capacity is an LED meter, the day is a timeline bar with a live "now" needle, and every board and upcoming day carries a small load meter (lime is fine, amber is nearly full, red is over). Figures and labels are JetBrains Mono, words are Inter Tight (both self-hosted in `fonts/`). Lime is the single primary action, and every colour pairing meets WCAG AA in both themes (`tests/contrast.js`). Phones get a bottom navigation bar, bottom-sheet dialogs and 44px touch targets.
 
 ## Layout
 
 ```
 index.html              markup shell and application script
 styles.css              the design system and all component styles
-fonts/                  Inter variable (SIL Open Font License)
+fonts/                  Inter Tight and JetBrains Mono variable (SIL Open Font License)
 sw.js                   offline cache and notification handling
 manifest.webmanifest    install metadata and shortcuts
 supabase-config.js      public Supabase URL + anon key

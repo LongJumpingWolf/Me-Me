@@ -100,6 +100,33 @@ let bad=0;const t=(n,c,d)=>{console.log((c?'ok   ':'FAIL ')+n+(d!==undefined&&d!
     t('phone: nav items are at least 48px tall',await ev("[...document.querySelectorAll('.rail .nv')].every(e=>e.getBoundingClientRect().height>=48)"));
     await b.size(1280,800);
 
+    /* ---- Cockpit instruments ---- */
+    await b.size(1280,800);await b.goto(base+'/');await b.click('[data-a=welcomesample]');await b.wait(150);
+    await ev("S.settings.dayEnd='23:59';save();view='today';render()");
+    t('Today shows a capacity readout and a 28-segment LED meter',await ev("document.querySelectorAll('.pan .read b').length>0&&document.querySelectorAll('.pan .led:not(.mini):not(.row) i').length===28"));
+    t('the capacity readout matches the plan',await ev("document.querySelector('.pan .read b').textContent===hmm(buildPlan().planned)"));
+    t('the day bar has one block per planned ticket',await ev("document.querySelectorAll('.dbar b').length===buildPlan().items.length"));
+    t('every plan row carries its ticket id',await ev("[...document.querySelectorAll('.pr:not(.fin) .mt .id')].length===buildPlan().items.length"));
+    await ev("view='board';render()");
+    t('every board day shows a load meter',await ev("document.querySelectorAll('.day-col .led.mini').length===7"));
+    await ev("view='upcoming';render()");
+    t('every upcoming day shows a load meter',await ev("document.querySelectorAll('.upd .led.row').length===14"));
+    await ev("view='progress';render()");
+    t('progress leads with a big weekly readout',await ev("/^\\d+:\\d\\d$/.test(document.querySelector('.bigr b').textContent)"));
+    await ev("view='settings';render()");
+    t('settings offers System, Night and Day',await ev("[...document.querySelectorAll('[data-a=theme]')].map(b=>b.textContent).join()==='System,Night,Day'"));
+    await ev("view='today';render();openModal()");await b.wait(100);
+    t('new ticket shows a live preview',await ev("!!document.querySelector('#m_prev b')"));
+    await ev("document.querySelector('#m_e').value='900';document.querySelector('#m_e').dispatchEvent(new Event('input',{bubbles:true}))");
+    t('the preview warns when the effort will not fit today',await ev("/Over today/.test(document.querySelector('#m_prev').textContent)"));
+    await ev("closeModal()");
+    await ev("startTimer(S.tasks.find(x=>x.status!=='done').id);focusOpen=true;paintTimer()");await b.wait(100);
+    t('focus mode shows an estimate ruler',await ev("!!document.querySelector('.focus-ruler i')"));
+    await ev("stopTimer()");
+    await ev("localStorage.clear()");await b.goto(base+'/');await b.click('[data-a=welcomestart]');
+    await ev("S.settings.dayEnd='23:59';const t1=addTask({title:'Only one',tier:'flex',est:30});save();complete(t1.id,true);view='today';render()");
+    t('finishing everything shows the all-clear state',await ev("!!document.querySelector('.okc')&&/all clear/i.test(document.body.innerText)"));
+
     /* ---- service worker, offline, installability ---- */
     await b.goto(base+'/');await b.wait(1800);
     t('service worker active',await ev(`navigator.serviceWorker.getRegistration().then(r=>!!(r&&r.active))`));

@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Me&amp;Me</title>
 <meta name="description" content="A study planner that rebuilds your day around what actually happened.">
-<meta name="theme-color" content="#f5f5f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f4f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c10" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Me&Me">
-<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head></style>
 </head>
@@ -76,6 +77,21 @@ const ICO={
   share:'<circle cx="4" cy="8" r="1.8"/><circle cx="12" cy="3.8" r="1.8"/><circle cx="12" cy="12.2" r="1.8"/><path d="M5.6 7.1l4.8-2.4M5.6 8.9l4.8 2.4"/>',
   sun:'<circle cx="8" cy="8" r="3"/><path d="M8 1.4v1.3M8 13.3v1.3M14.6 8h-1.3M2.7 8H1.4M12.7 3.3l-.9.9M4.2 11.8l-.9.9M12.7 12.7l-.9-.9M4.2 4.2l-.9-.9"/>',
 };
+/* Cockpit instruments */
+const hmm=m=>{m=Math.max(0,Math.round(m));return Math.floor(m/60)+':'+pad(m%60)};
+function led(n,used,cap,cls=''){
+  const r=cap?used/cap:0,on=Math.min(n,Math.round(r*n)),state=r>1?'rd':r>=.85?'am':'';
+  let h='';for(let i=0;i<n;i++)h+='<i'+(i<on?' class="on'+(state&&i>=on-3?' '+state:'')+'"':'')+'></i>';
+  return '<div class="led '+cls+'" role="img" aria-label="'+Math.round(r*100)+' percent of capacity">'+h+'</div>';
+}
+function dayBar(p){
+  const ds=hm(S.settings.dayStart),de=hm(S.settings.dayEnd),span=Math.max(60,de-ds);
+  const x=m=>Math.max(0,Math.min(100,(m-ds)/span*100)),nowM=Math.max(ds,Math.min(de,nowMin()));
+  const blocks=p.items.map(it=>{const c=it.kind==='now'?'x':it.kind==='must'?'m':it.kind==='deadline'?'d':'f',l=x(it.s),w=Math.max(.8,x(Math.min(it.e,de))-l);
+    return '<b class="'+c+'" style="left:'+l+'%;width:'+w+'%"></b>'}).join('');
+  const hours=[];for(let h=Math.ceil(ds/60);h*60<=de;h+=3)hours.push(pad(h));
+  return '<div class="dbar" role="img" aria-label="Today from '+fmtT(ds)+' to '+fmtT(de)+' with '+pl(p.items.length,'planned block')+'"><div class="past" style="width:'+x(nowM)+'%"></div>'+blocks+'<div class="now" style="left:'+x(nowM)+'%"></div></div><div class="hrs">'+hours.map(h=>'<span>'+h+'</span>').join('')+'</div>';
+}
 const BRAND=`<span class="mark"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="var(--acc)"/><path d="M6.6 17V7.4l5.4 6.2 5.4-6.2V17" fill="none" stroke="var(--acc-ink)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Me&amp;Me</b></span>`;
 const ic=(n,s=15)=>`<svg viewBox="0 0 ${n==='cog'?24:16} ${n==='cog'?24:16}" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${n==='cog'?1.8:1.35}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]||''}</svg>`;
 const I=(text,title='')=>`<button class="i" data-a="info" data-t="${esc(title)}" data-x="${esc(text)}" aria-label="More information" aria-expanded="false">${ic('info',14)}</button>`;
@@ -355,19 +371,21 @@ function stopTimer(re=true,quiet=false){
     else if(m>0)logTime(t,m)}
   S.timer=null;focusOpen=false;save();paintTimer();if(re)render();
 }
+const focusRatio=s=>{const t=S.tasks.find(x=>x.id===S.timer.id);return t?Math.max(0,Math.min(100,Math.round(((t.logged||0)*60+s)/Math.max(1,t.est*60)*100))):0};
 function paintTimer(){
   const el=$('#timer');if(!S||!S.timer){el.classList.remove('on','focus-mode');el.innerHTML='';return}
-  const t=S.tasks.find(x=>x.id===S.timer.id),s=Math.floor(((S.timer.baseMs||0)+Date.now()-S.timer.start)/1000);
+  const t=S.tasks.find(x=>x.id===S.timer.id),s=Math.floor(((S.timer.baseMs||0)+Date.now()-S.timer.start)/1000),ratio=focusRatio(s);
   el.classList.add('on');el.classList.toggle('focus-mode',focusOpen);
   el.innerHTML=focusOpen?`<div class="focus-top">${BRAND}<button class="btn" data-a="focusback">Back to board</button></div>
     <div class="focus-center"><div class="focus-label"><span class="pulse"></span> Focus session</div><div class="focus-task">${esc(t?t.title:'Focus')}</div><div class="focus-clock tnum">${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}</div>
-    <div class="focus-meta">${t?esc(subj(t.subject).name):'Unassigned'}${t?` · ${dur(rem(t))} remaining estimate`:''}</div>
+    <div class="focus-ruler" role="img" aria-label="${ratio} percent of the estimate used"><i style="width:${ratio}%"></i></div>
+    <div class="focus-meta">${t?esc(subj(t.subject).name):'Unassigned'}${t?` · est ${hmm(t.est)} · left ${hmm(rem(t))}`:''}</div>
     <div class="focus-actions"><button class="btn" data-a="tstop">Stop &amp; log</button><button class="btn pri" data-a="tdone">${ic('check',15)} Complete task</button></div>
     <div class="focus-hint">Stay with one task. The timer keeps running if you return to the board.</div></div>`:
     `<span class="pulse"></span><span class="nm">${esc(t?t.title:'Focus')}</span><span class="el">${pad(Math.floor(s/60))}:${pad(s%60)}</span>
     <button class="btn sm" data-a="focusopen">Expand</button><button class="btn sm" data-a="tstop">Stop</button><button class="btn sm pri" data-a="tdone">${ic('check',13)} Done</button>`;
 }
-setInterval(()=>{if(S&&S.timer){const s=Math.floor(((S.timer.baseMs||0)+Date.now()-S.timer.start)/1000),small=$('#timer .el'),big=$('#timer .focus-clock');if(small)small.textContent=`${pad(Math.floor(s/60))}:${pad(s%60)}`;if(big)big.textContent=`${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`}},1000);
+setInterval(()=>{if(S&&S.timer){const s=Math.floor(((S.timer.baseMs||0)+Date.now()-S.timer.start)/1000),small=$('#timer .el'),big=$('#timer .focus-clock');if(small)small.textContent=`${pad(Math.floor(s/60))}:${pad(s%60)}`;const rl=$('#timer .focus-ruler i');if(rl)rl.style.width=focusRatio(s)+'%';if(big)big.textContent=`${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`}},1000);
 
 /* ===================== command palette ===================== */
 const ACTIONS=()=>[
@@ -381,7 +399,7 @@ const ACTIONS=()=>[
  {g:'Do',t:REDO.length?`Redo: ${REDO[REDO.length-1].label}`:'Redo',i:'redo',s:CMD+'+⇧+Z',run:()=>setTimeout(redo,0)},
  {g:'Do',t:'Low-energy day',i:'clock',run:()=>{snap('Low-energy toggled');S.day.bad=!S.day.bad}},
  {g:'Do',t:'Export backup',i:'down',run:()=>setTimeout(exportData,0)},
- {g:'Do',t:`Appearance: ${S.settings.theme}`,i:'sun',run:()=>{snap('Theme changed');const o=['system','light','dark'];S.settings.theme=o[(o.indexOf(S.settings.theme)+1)%3];applyTheme()}},
+ {g:'Do',t:`Appearance: ${({system:'System',dark:'Night',light:'Day'})[S.settings.theme]||S.settings.theme}`,i:'sun',run:()=>{snap('Theme changed');const o=['system','light','dark'];S.settings.theme=o[(o.indexOf(S.settings.theme)+1)%3];applyTheme()}},
 ];
 function openPal(){pal={q:'',sel:0};drawPal();}
 function palItems(){
@@ -420,9 +438,9 @@ function shell(body){
   return`<div class="app"><aside class="rail">${BRAND}
   <button class="srch" data-a="pal" aria-label="Search and commands">${ic('srch',14)}<span>Search</span><span class="kbd">${CMD} K</span></button>
   <nav aria-label="Main">${nav.map(([k,l,i])=>{const c=k==='today'?burn:0;
-    return`<button class="nv ${view===k?'on':''}" data-a="go" data-v="${k}" ${view===k?'aria-current="page"':''}>${ic(i)}<span class="lbl">${l}</span>${c?`<span class="cnt" aria-label="${c} overdue">${c}</span>`:''}</button>`}).join('')}</nav>
+    return`<button class="nv ${view===k?'on':''}" data-a="go" data-v="${k}" title="${l}" ${view===k?'aria-current="page"':''}>${ic(i)}<span class="lbl">${l}</span>${c?`<span class="cnt" aria-label="${c} overdue">${c}</span>`:''}</button>`}).join('')}</nav>
   <div class="btm"><div class="syncline" data-sync-line></div><div class="uhist">${undoBtns()}</div>
-  <button class="nv ${view==='settings'?'on':''}" data-a="go" data-v="settings" ${view==='settings'?'aria-current="page"':''}>${ic('cog')}<span class="lbl">Settings</span></button></div></aside>
+  <button class="nv ${view==='settings'?'on':''}" data-a="go" data-v="settings" title="Settings" ${view==='settings'?'aria-current="page"':''}>${ic('cog')}<span class="lbl">Settings</span></button></div></aside>
   <main id="main">${body}</main></div>`;
 }
 function phead(title,sub,acts=''){return`<div class="phd"><div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><div class="hd-undo">${undoBtns()}</div><div class="acts">${acts}</div></div>`}
@@ -430,13 +448,12 @@ const stepsList=t=>t.steps&&t.steps.length?`<ul class="steps">${t.steps.map(s=>`
 
 function vToday(){
   const p=buildPlan(),ins=insights(p),y=(S.log[addDays(today(),-1)]||{}).min||0;
-  const pct=Math.min(100,Math.round(p.logged/Math.max(1,p.cap)*100));
-  const dd=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
-  const sub=`${dd}<span class="sep">·</span>${dur(p.planned)} planned of ${dur(p.cap)} <span style="white-space:nowrap">capacity ${I(INFO.cap[1],INFO.cap[0])}</span>`;
+  const dd=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+  const sub=`${dd}<span class="sep">·</span>${fmtT(nowMin())}`;
   const acts=`<button class="btn" data-a="adjust">${ic('clock',14)} Adjust day</button><button class="btn pri" data-a="new">${ic('plus',14)} New ticket</button>`;
   const rows=p.items.map(it=>{
     const t=it.t,late=it.e>p.de;
-    const meta=`<span class="tag ${it.kind}">${it.kind==='now'?'Do now':TIER[t.tier]}</span><span class="dot" style="background:${subj(t.subject).color}"></span><span>${esc(subj(t.subject).name)}</span><span class="sep">·</span><span>${dur(it.min)}</span>${t.due?`<span class="sep">·</span><span>due ${fmtD(t.due)}</span>`:''}${t.repeat?`<span class="sep">·</span><span>${ic('rep',11)}</span>`:''}${stepsOf(t)?`<span class="sep">·</span><span>${stepsOf(t)} steps</span>`:''}`;
+    const meta=`<span class="id">#${t.no}</span><span class="tag ${it.kind}">${it.kind==='now'?'Do now':TIER[t.tier]}</span><span class="dot" style="background:${subj(t.subject).color}"></span><span>${esc(subj(t.subject).name)}</span><span class="sep">·</span><span>${dur(it.min)}</span>${t.due?`<span class="sep">·</span><span>due ${fmtD(t.due)}</span>`:''}${t.repeat?`<span class="sep">·</span><span>${ic('rep',11)}</span>`:''}${stepsOf(t)?`<span class="sep">·</span><span>${stepsOf(t)} steps</span>`:''}`;
     const act=`<button class="btn sm icon" data-a="tstart" data-id="${t.id}" title="Start focus timer">${ic('play',13)}</button>
         <button class="btn sm icon" data-a="menu" data-id="${t.id}" title="More">${ic('more',13)}</button>
         <button class="btn sm" data-a="done" data-id="${t.id}">${ic('check',13)} Done</button>`;
@@ -448,13 +465,15 @@ function vToday(){
   const doneT=S.tasks.filter(t=>t.doneAt===today());
   return phead('Today',sub,acts)
   +(S.welcome&&!S.tasks.length?`<section class="welcome" aria-labelledby="wlc"><h2 id="wlc">Welcome to Me&amp;Me</h2><p>Plan each day around the time that is actually left, not a timetable you have already missed. Start clean, or look around with sample data first.</p><div class="row"><button class="btn pri" data-a="welcomestart">Start with a clean slate</button><button class="btn" data-a="welcomesample">Explore with sample data</button><button class="btn quiet" data-a="syncjoin">I already use Me&amp;Me on another device</button></div></section>`:'')
-  +`<div class="meter ${p.over?'over':''}"><i style="width:${pct}%"></i></div>
-  <div class="mrow"><span class="tnum">${dur(p.logged)} logged today</span><span class="sep">·</span><span class="tnum">yesterday ${dur(y)}</span><span class="sep">·</span><span class="tnum">${dur(stats().w1)} this week</span></div>
+  +`<div class="pan"><div class="lab"><span>Capacity ${I(INFO.cap[1],INFO.cap[0])}</span><span>Plan ${Math.round(p.planned/Math.max(1,p.cap)*100)}%</span></div>
+  <div class="read"><b>${hmm(p.planned)}</b><span>/ ${hmm(p.cap)}</span></div>${led(28,p.planned,p.cap)}
+  <div class="r3"><div><small>Logged</small><b>${hmm(p.logged)}</b></div><div><small>Left</small><b>${hmm(Math.max(0,p.cap-p.logged))}</b></div><div><small>${p.over>0?'Over':'Yesterday'}</small><b class="${p.over>0?'over':''}">${hmm(p.over>0?p.over:y)}</b></div></div></div>
+  <div class="pan" style="margin-top:var(--s3)"><div class="lab"><span>Day</span><span>${fmtT(hm(S.settings.dayStart))} → ${fmtT(hm(S.settings.dayEnd))}</span></div>${dayBar(p)}</div>
   ${S.demo?`<div class="attn plain"><div><span class="sev info"></span>Sample data is loaded${I(INFO.demo[1],INFO.demo[0])}<button class="btn sm" style="margin-left:auto" data-a="cleardemo">Clear it</button></div></div>`:''}
   ${ins.length?`<div class="attn ${attnOpen?'open':''}"><button data-a="attn" aria-expanded="${attnOpen}"><span class="sev ${ins[0].l}"></span>${pl(ins.length,'thing')} need${ins.length>1?'':'s'} attention<span class="chev">${ic('chev',14)}</span></button>
     ${attnOpen?`<ul>${ins.map(c=>`<li><span class="sev ${c.l}"></span><span>${esc(c.h)}</span>${I(c.x,c.h)}</li>`).join('')}</ul>`:''}</div>`:''}
   <div class="card wrap" style="margin-top:18px"><h2>Plan${p.cut.length?`<span class="r">${p.cut.length} cut for lack of room ${I('These flexible tickets did not fit inside what is left of today: '+p.cut.map(t=>t.title).join(', ')+'. They return tomorrow automatically.','Cut from today')}</span>`:''}</h2>
-  ${rows?`<ul class="plan">${rows}</ul>`:`<div class="empty"><b>${p.budget<=0?'Today is full':'Nothing to schedule'}</b>${p.budget<=0?'You have reached today’s capacity. Rest, or raise it in Settings.':'Add a ticket to build today’s plan.'}${p.budget>0?`<div><button class="btn pri" data-a="new">${ic('plus',14)} New ticket</button></div>`:''}</div>`}</div>
+  ${rows?`<ul class="plan">${rows}</ul>`:(doneT.length&&p.budget>0)?`<div class="pad" style="text-align:center;padding:var(--s6) var(--s4)"><div class="okc">${ic('check',30)}</div><div class="lab" style="justify-content:center"><span>All clear</span></div><h2 style="font-size:24px;margin:6px 0 16px">You finished what you planned.</h2>${led(28,1,1)}</div>`:`<div class="empty"><b>${p.budget<=0?'Today is full':'Nothing to schedule'}</b>${p.budget<=0?'You have reached today’s capacity. Rest, or raise it in Settings.':'Add a ticket to build today’s plan.'}${p.budget>0?`<div><button class="btn pri" data-a="new">${ic('plus',14)} New ticket</button></div>`:''}</div>`}</div>
   ${doneT.length?`<div class="card wrap" style="margin-top:12px"><h2>Finished today<span class="r">${doneT.length}</span></h2><ul class="plan">${doneT.map(t=>`<li class="pr fin"><div class="tm" style="color:var(--grn)">${ic('check',14)}</div><div class="edge"></div><div><div class="ti">${esc(t.title)}</div><div class="mt"><span>${dur(t.logged)} logged</span></div></div><div class="acts"><button class="btn sm" data-a="reopen" data-id="${t.id}">${ic('undo',13)} Reopen</button></div></li>`).join('')}</ul></div>`:''}`;
 }
 function vUpcoming(){
@@ -470,10 +489,9 @@ function vUpcoming(){
     const nm=i0(r.d);
     return`<li><div class="upd ${cls} ${wd===0||wd===6?'wknd':''} ${editBoardMode?'date-drop':''}" data-a="upday" data-v="${r.d}" data-date-drop="${r.d}">
       <div class="d">${nm}<small>${parse(r.d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</small></div>
-      <div class="ld"><div class="track"><i style="width:${pct}%"></i></div><span class="tnum">${r.min?dur(r.min):'—'}</span></div>
-      <div class="chips">${editBoardMode?r.dues.map(t=>`<span class="date-card ${isBurn(t)?'now':t.tier}" draggable="true" data-date-card="${t.id}" title="Drag to another date">⋮⋮ ${esc(t.title.slice(0,34))}</span>`).join(''):r.dues.map(t=>`<span class="tag ${isBurn(t)?'now':t.tier}">due: ${esc(t.title.slice(0,60))}</span>`).join('')}
+      <div class="ld">${led(24,r.min,cap,'row')}<div class="chips">${editBoardMode?r.dues.map(t=>`<span class="date-card ${isBurn(t)?'now':t.tier}" draggable="true" data-date-card="${t.id}" title="Drag to another date">⋮⋮ ${esc(t.title.slice(0,34))}</span>`).join(''):r.dues.map(t=>`<span class="tag ${isBurn(t)?'now':t.tier}">due: ${esc(t.title.slice(0,60))}</span>`).join('')}
         ${r.min>cap?`<span class="tag now">over capacity</span>`:''}
-        ${!r.min&&!r.dues.length?'<span style="color:var(--ink-3)">clear</span>':''}</div></div>
+        ${!r.min&&!r.dues.length?'<span style="color:var(--ink-3)">clear</span>':''}</div></div><span class="tm2 num">${r.min?hmm(r.min):'—'}</span></div>
     ${upOpen===r.d?`<div class="updet">${r.items.length?`${r.items.map(x=>`<div><span class="dot" style="background:${subj(x.t.subject).color}"></span>${esc(x.t.title)}<span class="sep">·</span><span class="tnum">${dur(x.min)}</span><span class="sep">·</span>${esc(x.why)}</div>`).join('')}`:'<div>Nothing committed. This is where flexible work goes.</div>'}</div>`:''}</li>`}).join('')}
   </ul></div>`;
 }
@@ -494,7 +512,7 @@ function vBoard(){
   const dayCols=days.map(d=>{
     const dt=parse(d),isToday=d===today(),items=list.filter(t=>t.due===d).sort(sort);
     return `<section class="day-col ${isToday?'is-today':''}" data-date-drop="${d}">
-      <header class="day-head"><span class="day-name">${dt.toLocaleDateString(undefined,{weekday:'short'})}</span><strong>${dt.getDate()}</strong>${isToday?'<span class="today-pill">TODAY</span>':''}<span class="day-count">${items.length}</span></header>
+      <header class="day-head"><span class="day-name">${dt.toLocaleDateString(undefined,{weekday:'short'})}</span><strong>${dt.getDate()}</strong>${isToday?'<span class="today-pill">TODAY</span>':''}<span class="day-count">${items.length}</span>${led(8,d<today()?0:projectDay(d).min,S.settings.capacity,'mini')}</header>
       <div class="day-body">${items.map(t=>`<article class="day-task ${t.status==='done'?'is-done':''} ${isBurn(t)?'now':t.tier}" draggable="true" data-date-card="${t.id}" data-a="edit" data-id="${t.id}" style="--subject:${subj(t.subject).color}">
         <div class="day-task-top"><span class="day-status">${t.status==='done'?'Done':t.status==='doing'?'In progress':t.status==='waiting'?'Waiting':'Queue'}</span><span class="day-priority">${esc(TIER[t.tier]||'')}</span></div>
         <div class="day-task-title">${esc(t.title)}</div>
@@ -531,7 +549,8 @@ function vProgress(){
   const st=(lb,vl,dl,info,cls='')=>`<div class="st"><div class="lb">${lb}${I(info[1],info[0])}</div><div class="vl">${vl}</div>${dl?`<div class="dl ${cls}">${dl}</div>`:''}</div>`;
   const bs=bySubject(30),bmax=Math.max(1,...bs.map(x=>x.min));
   return phead('Progress',`${pl(s.days,'day')} in<span class="sep">·</span>measured against you, never against the class ${I(INFO.vsy[1],INFO.vsy[0])}`)
-  +`<div class="stats">
+  +`<div class="bigr" style="margin-top:var(--s5)"><b>${hmm(s.w1)}</b>${s.delta===null?'':`<span class="up ${s.delta<0?'dn':''}">${s.delta>=0?'▲':'▼'} ${Math.abs(s.delta)}% on the 7 before</span>`}</div>
+  <div class="stats">
     ${st('Last 7 days',dur(s.w1),s.delta===null?'no prior week yet':`${s.delta>=0?'+':''}${s.delta}% vs the 7 before`,INFO.week,s.delta===null?'':s.delta>=0?'up':'dn')}
     ${st('Active days',`${s.active}<span style="font-size:15px;color:var(--ink-3)">/30</span>`,'not a streak, on purpose',INFO.active)}
     ${st('Estimate accuracy',estimateRatio===null?'—':estimateRatio.toFixed(1)+'×',estimateRatio===null?'complete tickets to measure':'actual time ÷ estimated time', ['Estimate accuracy','Compares logged time with the original estimates on tickets completed in the last 30 days. Around 1.0× means your estimates are matching reality.'])}</div>
@@ -557,7 +576,7 @@ function vSettings(){
   return phead('Settings',`Backed up ${S.lastBackup===today()?'today':fmtD(S.lastBackup)} ${I(INFO.storage[1],INFO.storage[0])}`,
     `<button class="btn pri" data-a="savesettings">Save changes</button>`)
   +syncCard()
-  +`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;max-width:1040px;margin-top:18px;align-items:start">
+  +`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:18px;align-items:start">
   <div><div class="card" style="margin-bottom:12px"><h2>Your day</h2><div class="pad">
     ${f('Name','<input id="s_name" value="'+esc(st.name)+'" placeholder="Optional">')}
     <div class="row2">${f('Day starts','<input id="s_ds" type="time" value="'+st.dayStart+'">',INFO.window)}${f('Day ends','<input id="s_de" type="time" value="'+st.dayEnd+'">')}</div>
@@ -566,7 +585,7 @@ function vSettings(){
     <label class="chk"><input type="checkbox" id="s_nt" ${st.notify?'checked':''}><span>Browser notification while this tab is open</span></label>
   </div></div>
   <div class="card"><h2>Appearance${I(INFO.theme[1],INFO.theme[0])}</h2><div class="pad">
-    <div class="seg">${['system','light','dark'].map(x=>`<button class="${st.theme===x?'on':''}" data-a="theme" data-v="${x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
+    <div class="seg">${[['system','System'],['dark','Night'],['light','Day']].map(([x,l])=>`<button class="${st.theme===x?'on':''}" data-a="theme" data-v="${x}">${l}</button>`).join('')}</div>
   </div></div></div>
   <div>
   <div class="card" style="margin-bottom:12px"><h2>Subjects<span class="r">${S.subjects.length}</span></h2><div class="pad">
@@ -611,7 +630,7 @@ function vShared(d){
     <div class="obs-grid">
       <div class="obs-card"><div class="obs-label">Time invested</div><div class="obs-value">${dur(mins)}</div><div class="obs-hint">Study time recorded over 90 days</div></div>
       <div class="obs-card"><div class="obs-label">Consistency</div><div class="obs-value">${active===0?'Not started':active>=22?'Very consistent':active>=12?'Building a habit':'Needs more regularity'}</div><div class="obs-hint">Recent days with meaningful study</div></div>
-      <div class="obs-card"><div class="obs-label">Work finished</div><div class="obs-value">${done===0?'Getting started':done===total?'All current tasks done':done+' tasks completed'}</div><div class="obs-hint">${completion}% of the current task list</div></div>
+      <div class="obs-card"><div class="obs-label">Work finished</div><div class="obs-value">${done===0?'Getting started':done===total?'All current tasks done':pl(done,'task')+' completed'}</div><div class="obs-hint">${completion}% of the current task list</div></div>
       
     </div>
     <div class="obs-two">
@@ -754,13 +773,25 @@ function openModal(id){
     <div class="fld"><label>Repeat${I(INFO.repeat[1],INFO.repeat[0])}</label>
       <div class="seg" style="grid-template-columns:repeat(4,1fr)">${[['none','Never'],['day','Daily'],['week','Weekly'],['month','Monthly']].map(([k,v])=>`<button data-a="rep" data-v="${k}" class="${(mRepeat?mRepeat.unit:'none')===k?'on':''}">${v}</button>`).join('')}</div></div>
     <div class="fld"><label>Checklist${I(INFO.steps[1],INFO.steps[0])}</label>${stepEditor()}</div>
+    <div class="preview" id="m_prev" aria-live="polite"></div>
     <div class="fld"><label>Notes</label><textarea id="m_n" rows="2" placeholder="Optional">${esc(t.notes)}</textarea></div>
     ${hist}
     
   </div>
   <footer>${id?`<button class="btn dgr" data-a="del" data-id="${id}">${ic('trash',13)} Delete</button><button class="btn" data-a="dup" data-id="${id}">${ic('dup',13)} Duplicate</button>`:''}
   <span class="sp"></span><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="savetask" data-id="${id||''}">${id?'Save':'Create ticket'}</button></footer></div>`;
-  $('#modal').classList.add('on');$('#modal').classList.remove('top');setTimeout(()=>{const e=$('#m_t');if(e)e.focus()},20);
+  $('#modal').classList.add('on');$('#modal').classList.remove('top');updatePreview();setTimeout(()=>{const e=$('#m_t');if(e)e.focus()},20);
+}
+function updatePreview(){
+  const el=$('#m_prev');if(!el)return;
+  const est=Math.max(5,+($('#m_e')||{}).value||30),p=buildPlan(),left=Math.max(0,p.budget-p.planned);
+  let over=false,head,sub;
+  if(mTier==='must'){head='Goes on today’s plan';sub='A must-do stays until it is finished'}
+  else if(mTier==='deadline'){head='Planned as a daily slice';sub='Shared across the days until it is due'}
+  else if(est<=left){head='Fits in today’s capacity';sub=hmm(left-est)+' left after it'}
+  else{over=true;head='Over today’s capacity';sub=hmm(left)+' left · it will land tomorrow'}
+  el.className='preview'+(over?' over':'');
+  el.innerHTML=ic('clock',18)+'<div><b>'+head+'</b><small>'+sub+'</small></div>';
 }
 function redrawSteps(){const el=$('#msteps');if(!el)return;
   const wrap=el.parentElement;wrap.innerHTML=stepEditor();const n=$('#newstep');if(n)n.focus()}
@@ -1135,7 +1166,7 @@ document.addEventListener('click',e=>{
     case'edit':openModal(id);break;
     case'close':closeModal();break;
     case'editsub':openSub(id);break;
-    case'tier':mTier=v;document.querySelectorAll('[data-a=tier]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));break;
+    case'tier':mTier=v;document.querySelectorAll('[data-a=tier]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));updatePreview();break;
     case'rep':mRepeat=v==='none'?null:{n:1,unit:v};document.querySelectorAll('[data-a=rep]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));break;
     case'mstep':{const s=mSteps.find(x=>x.id===el.dataset.s);if(s)s.done=!s.done;redrawSteps();break}
     case'mstepdel':mSteps=mSteps.filter(x=>x.id!==el.dataset.s);redrawSteps();break;
@@ -1247,7 +1278,7 @@ document.addEventListener('click',e=>{
       toast('Everything erased.',{label:'Undo',a:'undo'});break}
   }
 });
-document.addEventListener('input',e=>{if(e.target.id==='palq'&&pal){pal.q=e.target.value;pal.sel=0;drawPal()}});
+document.addEventListener('input',e=>{if(e.target.id==='palq'&&pal){pal.q=e.target.value;pal.sel=0;drawPal()}if(e.target.id==='m_e')updatePreview()});
 document.addEventListener('change',e=>{
   const c=e.target.dataset.c;
   if(c==='fs'){filt.subj=e.target.value;render()}

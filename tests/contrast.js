@@ -6,7 +6,7 @@ const themes={light:grab(':root{\n  color-scheme:light'),dark:grab(':root[data-t
 const lum=h=>{h=h.replace('#','');const[r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};
 const ratio=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
 const pairs=[['ink','bg'],['ink','surface'],['ink-2','surface'],['ink-2','bg'],['ink-3','surface'],['ink-3','bg'],['ink-3','surface-2'],['acc-ink','acc'],
-  ['red','red-bg'],['amb','amb-bg'],['blu','blu-bg'],['grn','grn-bg'],['red','surface'],['grn','surface'],['ring','surface']];
+  ['red','red-bg'],['amb','amb-bg'],['blu','blu-bg'],['grn','grn-bg'],['red','surface'],['amb','surface'],['grn','surface'],['limet','surface'],['limet','bg'],['ring','surface']];
 let bad=0;
 for(const[name,t]of Object.entries(themes))for(const[f,b]of pairs){
   const r=ratio(t[f],t[b]),need=f==='ring'?3:4.5,ok=r>=need;
