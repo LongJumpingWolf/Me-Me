@@ -1332,6 +1332,7 @@ async function shareRpc(name,args){
   if(!res.ok){const detail=(await res.text()).slice(0,700);throw new Error('Supabase '+res.status+': '+detail);}
   return res.json();
 }
+const shareRpcOk=v=>v===true||!!(v&&v.ok===true);
 const randomShareSecret=()=>{const b=new Uint8Array(32);crypto.getRandomValues(b);return b64(b)};
 function sharePayload(){
   const s=stats();
@@ -1344,7 +1345,7 @@ function scheduleShareSync(){
   shareSyncTimer=setTimeout(async()=>{
     const st=getShareState();if(!st)return;
     try{const ok=await shareRpc('publish_meandme_progress',{p_token:st.token,p_owner_key:st.ownerKey,p_payload:sharePayload()});
-      if(ok!==true)throw new Error('This share link was revoked. Create a new one.');
+      if(!shareRpcOk(ok))throw new Error('This share link was revoked. Create a new one.');
     }catch(e){console.warn('Me&Me live share sync:',e.message)}
   },900);
 }
@@ -1354,17 +1355,32 @@ async function shareLink(){
   if(!st){st={token:randomShareSecret(),ownerKey:randomShareSecret()};localStorage.setItem('meandme_live_share_v1',JSON.stringify(st))}
   try{
     const ok=await shareRpc('publish_meandme_progress',{p_token:st.token,p_owner_key:st.ownerKey,p_payload:sharePayload()});
-    if(ok!==true)throw new Error('Could not create the share link. Try again.');
+    if(!shareRpcOk(ok))throw new Error('Could not create the share link. Try again.');
     const url=location.origin+location.pathname+'#live='+st.token;
     try{await navigator.clipboard.writeText(url);toast('Live progress link copied. It updates automatically.')}
     catch(e){prompt('Copy your live progress link:',url)}
     render();
-  }catch(e){toast(e.message||'Could not create the live link.')}
+  }catch(e){
+    const msg=String(e&&e.message||'');
+    if(msg.includes('P0001')||msg.includes('invalid owner key')){
+      st={token:randomShareSecret(),ownerKey:randomShareSecret()};
+      localStorage.setItem('meandme_live_share_v1',JSON.stringify(st));
+      try{
+        const ok=await shareRpc('publish_meandme_progress',{p_token:st.token,p_owner_key:st.ownerKey,p_payload:sharePayload()});
+        if(!shareRpcOk(ok))throw new Error('Supabase did not accept the new share token.');
+        const url=location.origin+location.pathname+'#live='+st.token;
+        try{await navigator.clipboard.writeText(url);toast('New live progress link copied. It updates automatically.')}
+        catch(_){prompt('Copy your live progress link:',url)}
+        render();return;
+      }catch(retryError){toast(retryError.message||'Could not create the live link.');return;}
+    }
+    toast(e.message||'Could not create the live link.')
+  }
 }
 async function revokeShare(){
   const st=getShareState();if(!st)return;
   try{const ok=await shareRpc('revoke_meandme_progress',{p_token:st.token,p_owner_key:st.ownerKey});
-    if(ok!==true)throw new Error('Could not revoke the link.');
+    if(!shareRpcOk(ok))throw new Error('Could not revoke the link.');
     localStorage.removeItem('meandme_live_share_v1');clearTimeout(shareSyncTimer);render();toast('Live link revoked.');}
   catch(e){toast(e.message||'Could not revoke the link.')}
 }
