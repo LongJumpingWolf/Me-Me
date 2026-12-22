@@ -360,6 +360,38 @@ tbody tr:hover{background:var(--surface-2)}
 .tk.gone .ti{color:var(--ink-3)}
 @media(prefers-reduced-motion:reduce){.tk{transition:none}.tk:hover{transform:none}}
 
+
+/* Date-board editing: responsive, low-latency drag targets */
+.date-card{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:4px 8px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);color:var(--ink-2);font-size:11.5px;line-height:1.35;cursor:grab;user-select:none;touch-action:pan-y;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease,background .14s ease}
+.date-card:active{cursor:grabbing}
+.date-card.now{border-color:color-mix(in srgb,var(--red) 35%,var(--line));color:var(--red)}
+.date-card.must{border-color:color-mix(in srgb,var(--amb) 35%,var(--line));color:var(--amb)}
+.date-card.deadline{border-color:color-mix(in srgb,var(--blu) 35%,var(--line));color:var(--blu)}
+.date-card.date-dragging{opacity:.28;transform:scale(.97)}
+.upd.date-drop{transition:background .14s ease,box-shadow .14s ease,transform .14s ease}
+.upd.date-target{background:color-mix(in srgb,var(--ring) 10%,var(--surface))!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ring) 65%,transparent);transform:scale(.995)}
+.upd.date-target .d{color:var(--ring)}
+.upd.date-drop .chips{min-height:25px}
+@media(prefers-reduced-motion:reduce){.date-card,.upd.date-drop{transition:none}}
+/* Keep ticket editor inside the viewport; no horizontal modal scrolling */
+#modal{overflow-y:auto;overflow-x:hidden}
+.mbox{width:min(520px,calc(100vw - 24px));min-width:0;max-width:100%;overflow:hidden}
+.mbox .bd{min-width:0;overflow-x:hidden;overscroll-behavior:contain}
+.mbox .fld,.mbox .row2,.mbox .seg,.mbox .steps{min-width:0;max-width:100%}
+.mbox .row2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mbox .seg{grid-auto-flow:unset;grid-auto-columns:unset;grid-template-columns:repeat(3,minmax(0,1fr));}
+.mbox .seg[style*="repeat(4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mbox .seg button{min-width:0;white-space:normal;overflow-wrap:anywhere;padding-inline:3px;font-size:12px}
+.mbox input,.mbox select,.mbox textarea{min-width:0;max-width:100%}
+.mbox footer{min-width:0;flex-wrap:wrap;gap:7px}
+.mbox footer .sp{display:none}
+.mbox footer .btn{flex:0 1 auto}
+@media(max-width:420px){
+  .mbox footer .btn{font-size:12px;padding-inline:8px}
+  .mbox .bd{padding:14px}
+  .mbox header{padding:13px 14px}
+}
+
 </style>
 </head>
 <body>
@@ -454,7 +486,7 @@ const INFO={
 
 /* ===================== state ===================== */
 const KEY='meandme_v1';
-let S=null,view='board',focusOpen=false,filt={subj:'',tier:''},sess=null,blocked=false,attnOpen=false,
+let S=null,view='board',focusOpen=false,editBoardMode=false,filt={subj:'',tier:''},sess=null,blocked=false,attnOpen=false,
     mTier='flex',mSteps=[],mRepeat=null,upOpen='',showArch=false,UNDO=[],REDO=[],pal=null;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){blocked=true;return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){blocked=true}}
@@ -826,16 +858,16 @@ function vUpcoming(){
   const rows=[];for(let i=0;i<N;i++){const d=addDays(t0,i);rows.push({d,...projectDay(d)})}
   const tot=rows.reduce((a,r)=>a+r.min,0);
   return phead('Upcoming',`Next 14 days<span class="sep">·</span>${dur(tot)} of committed work projected ${I(INFO.upcoming[1],INFO.upcoming[0])}`,
-    `<button class="btn pri" data-a="new">${ic('plus',14)} New ticket</button>`)
+    `<button class="btn ${editBoardMode?'pri':''}" data-a="editboard">${ic('pen',14)} ${editBoardMode?'Done editing':'Edit board'}</button><button class="btn pri" data-a="new">${ic('plus',14)} New ticket</button>`)
   +`<div class="card wrap" style="margin-top:18px"><h2>Projected load<span class="r">capacity ${dur(cap)}/day</span></h2><ul class="up">
   ${rows.map(r=>{
     const wd=parse(r.d).getDay(),pct=Math.min(100,Math.round(r.min/Math.max(1,cap)*100));
     const cls=r.min>cap?'overf':r.min>cap*.85?'full':'';
     const nm=i0(r.d);
-    return`<li><div class="upd ${cls} ${wd===0||wd===6?'wknd':''}" data-a="upday" data-v="${r.d}">
+    return`<li><div class="upd ${cls} ${wd===0||wd===6?'wknd':''} ${editBoardMode?'date-drop':''}" data-a="upday" data-v="${r.d}" data-date-drop="${r.d}">
       <div class="d">${nm}<small>${parse(r.d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</small></div>
       <div class="ld"><div class="track"><i style="width:${pct}%"></i></div><span class="tnum">${r.min?dur(r.min):'—'}</span></div>
-      <div class="chips">${r.dues.map(t=>`<span class="tag ${isBurn(t)?'now':t.tier}">due: ${esc(t.title.slice(0,28))}</span>`).join('')}
+      <div class="chips">${editBoardMode?r.dues.map(t=>`<span class="date-card ${isBurn(t)?'now':t.tier}" draggable="true" data-date-card="${t.id}" title="Drag to another date">⋮⋮ ${esc(t.title.slice(0,34))}</span>`).join(''):r.dues.map(t=>`<span class="tag ${isBurn(t)?'now':t.tier}">due: ${esc(t.title.slice(0,28))}</span>`).join('')}
         ${r.cards?`<span class="tag">${pl(r.cards,'card')}</span>`:''}
         ${r.min>cap?`<span class="tag now">over capacity</span>`:''}
         ${!r.min&&!r.dues.length?'<span style="color:var(--ink-3)">clear</span>':''}</div></div>
@@ -1023,6 +1055,32 @@ function wireDrag(){
       snap(`Moved “${t.title}” to ${to}`);
       if(t.status==='done'&&t.doneAt&&S.log[t.doneAt])S.log[t.doneAt].done=Math.max(0,S.log[t.doneAt].done-1);
       t.status=to;t.doneAt=null;save();render();toast('Moved.',{label:'Undo',a:'undo'})})});
+  if(editBoardMode){
+    let dateDragId=null;
+    document.querySelectorAll('[data-date-card]').forEach(card=>{
+      card.addEventListener('dragstart',ev=>{
+        dateDragId=card.dataset.dateCard;
+        ev.dataTransfer.effectAllowed='move';
+        ev.dataTransfer.setData('text/plain',dateDragId);
+        requestAnimationFrame(()=>card.classList.add('date-dragging'));
+      });
+      card.addEventListener('dragend',()=>{dateDragId=null;card.classList.remove('date-dragging');document.querySelectorAll('[data-date-drop]').forEach(x=>x.classList.remove('date-target'))});
+    });
+    document.querySelectorAll('[data-date-drop]').forEach(day=>{
+      day.addEventListener('dragenter',ev=>{if(dateDragId||ev.dataTransfer.types.includes('text/plain'))day.classList.add('date-target')});
+      day.addEventListener('dragover',ev=>{ev.preventDefault();ev.dataTransfer.dropEffect='move';day.classList.add('date-target')});
+      day.addEventListener('dragleave',ev=>{if(!day.contains(ev.relatedTarget))day.classList.remove('date-target')});
+      day.addEventListener('drop',ev=>{
+        ev.preventDefault();ev.stopPropagation();
+        document.querySelectorAll('[data-date-drop]').forEach(x=>x.classList.remove('date-target'));
+        const id=ev.dataTransfer.getData('text/plain')||dateDragId,to=day.dataset.dateDrop;
+        const task=S.tasks.find(x=>x.id===id);if(!task||!to||task.due===to)return;
+        snap(`Moved “${task.title}” to ${fmtD(to)}`);
+        task.due=to;task.skip=null;save();render();
+        toast(`Moved to ${fmtD(to)}.`,{label:'Undo',a:'undo'});
+      });
+    });
+  }
   document.querySelectorAll('[data-tip]').forEach(e=>{
     e.addEventListener('mousemove',ev=>{const tp=$('#tip');tp.innerHTML=e.dataset.tip;tp.classList.add('on');
       const w=tp.offsetWidth;tp.style.left=Math.max(8,Math.min(ev.clientX-w/2,innerWidth-w-8))+'px';tp.style.top=(ev.clientY-38)+'px'});
@@ -1130,6 +1188,7 @@ document.addEventListener('click',e=>{
     case'palrun':palRun(+el.dataset.i);break;
     case'go':view=v;sess=null;attnOpen=false;render();scrollTo(0,0);break;
     case'attn':attnOpen=!attnOpen;render();break;
+    case'editboard':editBoardMode=!editBoardMode;upOpen='';render();break;
     case'upday':upOpen=upOpen===v?'':v;render();break;
     case'arch':showArch=!showArch;render();break;
     case'new':openModal();break;
