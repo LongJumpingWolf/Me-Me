@@ -473,6 +473,11 @@ tbody tr:hover{background:var(--surface-2)}
 .loose-board>header{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:12px}.loose-board>header span{color:var(--ink-3)}
 .loose-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;padding:8px}
 @media(max-width:560px){.week-board{grid-auto-columns:minmax(220px,82vw);gap:6px}.day-head{padding:8px 6px}.day-task-actions{display:none}.week-range{order:-1;width:100%;text-align:center}}
+
+.loose-board>header{align-items:center}
+.loose-hint{font-size:11.5px;color:var(--ink-3);font-weight:400;margin-top:2px}
+.loose-board>header .btn svg{transition:transform .15s}
+.loose-grid{align-items:start}
 </style>
 </head>
 <body>
@@ -567,7 +572,7 @@ const INFO={
 
 /* ===================== state ===================== */
 const KEY='meandme_v1';
-let S=null,view='board',focusOpen=false,editBoardMode=false,boardWeekOffset=0,suppressDayClick=false,dateTouchDrag=null,dateDragGhost=null,dateActiveDrop=null,datePointerWired=false,filt={subj:'',tier:''},sess=null,blocked=false,attnOpen=false,
+let S=null,view='board',focusOpen=false,editBoardMode=false,boardWeekOffset=0,unscheduledOpen=false,suppressDayClick=false,dateTouchDrag=null,dateDragGhost=null,dateActiveDrop=null,datePointerWired=false,filt={subj:'',tier:''},sess=null,blocked=false,attnOpen=false,
     mTier='flex',mSteps=[],mRepeat=null,upOpen='',showArch=false,UNDO=[],REDO=[],pal=null;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){blocked=true;return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){blocked=true}}
@@ -982,12 +987,12 @@ function vBoard(){
         ${t.status!=='done'? `<div class="day-task-actions"><button class="btn sm pri" data-a="tstart" data-id="${t.id}">${S.timer&&S.timer.id===t.id?'Open timer':'Start'}</button><button class="btn sm" data-a="log15" data-id="${t.id}">+15m</button></div>`:''}
       </article>`).join('')||'<div class="day-empty">Drop a task here</div>'}</div></section>`;
   }).join('');
-  const loose=list.filter(t=>!t.due||t.due<start||t.due>days[6]).sort(sort);
-  const looseLabel=t=>!t.due?'No date':t.due<start?'Overdue':`Later · ${fmtD(t.due)}`;
+  const loose=list.filter(t=>!t.due&&t.status!=='done').sort(sort);
+  const shownLoose=unscheduledOpen?loose:loose.slice(0,4);
   return overview+phead('Board',`${pl(list.length,'ticket')}<span class="sep">·</span>7-day rolling view <span class="sep">·</span>drag tickets between days`,sel)
     +`<div class="week-nav"><button class="btn" data-a="boardweek" data-v="-1">${ic('chev',13)} Previous 7 days</button><div class="week-range">${weekLabel}${todayInWindow?' · Today first':''}</div><button class="btn" data-a="boardweek" data-v="1">Next 7 days ${ic('chev',13)}</button><button class="btn quiet" data-a="boardtoday" ${todayInWindow?'disabled':''}>Today</button></div>
     <div class="week-board">${dayCols}</div>
-    ${loose.length?`<section class="loose-board"><header><strong>Unscheduled & outside this week</strong><span>${loose.length} tickets</span></header><div class="loose-grid">${loose.map(t=>`<article class="day-task ${t.status==='done'?'is-done':''}" draggable="true" data-date-card="${t.id}" data-a="edit" data-id="${t.id}"><div class="day-task-top"><span class="day-status">${t.status==='done'?'Done':t.status==='doing'?'In progress':t.status==='waiting'?'Waiting':'Queue'}</span><span class="day-priority">${looseLabel(t)}</span></div><div class="day-task-title">${esc(t.title)}</div><div class="day-task-meta"><i style="background:${subj(t.subject).color}"></i>${esc(subj(t.subject).name)}</div></article>`).join('')}</div></section>`:''}`;
+    ${loose.length?`<section class="loose-board"><header><div><strong>Unscheduled · Parking lot</strong><div class="loose-hint">Quick-capture tasks to organise and schedule later. Drag one onto a day when you're ready.</div></div><button class="btn sm" data-a="unscheduledtoggle" aria-expanded="${unscheduledOpen}">${unscheduledOpen?'Show less':'Show all'} · ${loose.length} ${ic('chev',12)}</button></header><div class="loose-grid">${shownLoose.map(t=>`<article class="day-task ${t.status==='done'?'is-done':''}" draggable="true" data-date-card="${t.id}" data-a="edit" data-id="${t.id}" style="--subject:${subj(t.subject).color}"><div class="day-task-top"><span class="day-status">${t.status==='doing'?'In progress':t.status==='waiting'?'Waiting':'Queue'}</span><span class="day-priority">${esc(TIER[t.tier]||'')}</span></div><div class="day-task-title">${esc(t.title)}</div><div class="day-task-meta"><i style="background:${subj(t.subject).color}"></i>${esc(subj(t.subject).name)}</div></article>`).join('')}</div></section>`:''}`;
 }
 function tk(t){
   const cls=t.status==='done'?'gone':isBurn(t)?'now':t.tier;
@@ -1346,6 +1351,7 @@ document.addEventListener('click',e=>{
     case'editboard':editBoardMode=!editBoardMode;upOpen='';render();break;
     case'boardweek':boardWeekOffset+=+v;render();break;
     case'boardtoday':boardWeekOffset=0;render();break;
+    case'unscheduledtoggle':unscheduledOpen=!unscheduledOpen;render();break;
     case'upday':if(suppressDayClick){suppressDayClick=false;break}upOpen=upOpen===v?'':v;render();break;
     case'arch':showArch=!showArch;render();break;
     case'new':openModal();break;
