@@ -808,8 +808,6 @@ function buildPlan(){
     const days=dbt(t0,t.due)+1,r=rem(t),need=r===0?15:Math.min(r,Math.max(15,Math.ceil(r/days/5)*5));
     push('deadline',t,need,`${dur(r)} of work left and ${pl(days,'day')} until ${fmtD(t.due)}. That is ${dur(need)} today, every day, or the last day becomes impossible.`)});
   const core=used;
-  const dt=dueTopics();
-  if(dt.length)push('review',null,Math.min(45,Math.max(5,dt.length*3)),`${pl(dt.length,'card')} have come due. Holding what you already learned is far cheaper than relearning it later.`);
   const flex=act.filter(t=>(t.tier==='flex'||(t.tier==='deadline'&&!t.due))&&!isBurn(t)&&t.skip!==t0)
     .sort((a,b)=>b.postponed-a.postponed||a.created.localeCompare(b.created));
   const cut=[];
@@ -834,10 +832,8 @@ function projectDay(d){
     }else if(t.tier==='deadline'&&t.due&&t.due<t0&&d===t0){out.push({t,min:rem(t),why:'overdue'});min+=rem(t)}
     else if(t.tier==='must'&&d===t0){out.push({t,min:Math.max(15,rem(t)),why:'must today'});min+=Math.max(15,rem(t))}
   });
-  const cards=S.topics.filter(x=>d===t0?x.due<=t0:x.due===d).length;
-  const rmin=cards?Math.min(45,Math.max(5,cards*3)):0;min+=rmin;
   const dues=S.tasks.filter(t=>t.status!=='done'&&t.due===d);
-  return{min,items:out,cards,rmin,dues};
+  return{min,items:out,dues};
 }
 
 /* ===================== insights ===================== */
@@ -981,11 +977,11 @@ function palRun(i){const it=pal.items[i];if(!it)return;closeModal();pal=null;it.
 
 /* ===================== views ===================== */
 function shell(body){
-  const nav=[['board','Board','board'],['today','Today','today'],['upcoming','Plan','up'],['review','Review','review'],['progress','Stats','chart']];
-  const d=dueTopics().length,burn=S.tasks.filter(isBurn).length;
+  const nav=[['board','Board','board'],['today','Today','today'],['upcoming','Plan','up'],['progress','Stats','chart']];
+  const burn=S.tasks.filter(isBurn).length;
   return`<div class="app"><aside class="rail"><div class="mark"><span>M</span><b>Me&amp;Me</b></div>
   <button class="srch" data-a="pal">${ic('srch',14)}<span>Search</span><span class="kbd">${CMD} K</span></button>
-  <nav>${nav.map(([k,l,i])=>{const c=k==='review'?d:k==='today'?burn:0;
+  <nav>${nav.map(([k,l,i])=>{const c=k==='today'?burn:0;
     return`<button class="nv ${view===k?'on':''}" data-a="go" data-v="${k}">${ic(i)}<span class="lbl">${l}</span>${c?`<span class="cnt">${c}</span>`:''}</button>`}).join('')}</nav>
   <div class="btm"><div class="uhist">
     <button class="btn sm quiet" data-a="undo" ${UNDO.length?'':'disabled'} title="Undo ${CMD}+Z">${ic('undo',14)}</button>
@@ -1045,7 +1041,6 @@ function vUpcoming(){
       <div class="d">${nm}<small>${parse(r.d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</small></div>
       <div class="ld"><div class="track"><i style="width:${pct}%"></i></div><span class="tnum">${r.min?dur(r.min):'—'}</span></div>
       <div class="chips">${editBoardMode?r.dues.map(t=>`<span class="date-card ${isBurn(t)?'now':t.tier}" draggable="true" data-date-card="${t.id}" title="Drag to another date">⋮⋮ ${esc(t.title.slice(0,34))}</span>`).join(''):r.dues.map(t=>`<span class="tag ${isBurn(t)?'now':t.tier}">due: ${esc(t.title.slice(0,28))}</span>`).join('')}
-        ${r.cards?`<span class="tag">${pl(r.cards,'card')}</span>`:''}
         ${r.min>cap?`<span class="tag now">over capacity</span>`:''}
         ${!r.min&&!r.dues.length?'<span style="color:var(--ink-3)">clear</span>':''}</div></div>
     ${upOpen===r.d?`<div class="updet">${r.items.length||r.cards?`${r.items.map(x=>`<div><span class="dot" style="background:${subj(x.t.subject).color}"></span>${esc(x.t.title)}<span class="sep">·</span><span class="tnum">${dur(x.min)}</span><span class="sep">·</span>${esc(x.why)}</div>`).join('')}${r.cards?`<div>${ic('review',12)} ${pl(r.cards,'review card')}<span class="sep">·</span><span class="tnum">${dur(r.rmin)}</span></div>`:''}`:'<div>Nothing committed. This is where flexible work goes.</div>'}</div>`:''}</li>`}).join('')}
@@ -1209,12 +1204,12 @@ function vSettings(){
     <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn" data-a="export">${ic('down',14)} Export backup</button><button class="btn" data-a="import">Import</button><button class="btn pri" data-a="share">${ic('share',14)} Create live link</button><button class="btn" data-a="revokeshare" ${getShareState()?'':'disabled'}>Revoke link</button></div><div class="note" style="margin-top:9px">Live link shares task titles, status and study totals only. Private notes and review answers stay on this device.</div>
     <input type="file" id="file" accept=".json,application/json" hidden>
     <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
-    <div class="note" style="margin-bottom:12px">${pl(S.tasks.length,'ticket')}<span class="sep">·</span>${pl(S.topics.length,'card')}<span class="sep">·</span>${pl(s.days,'day')} of history${blocked?'<span class="sep">·</span><span style="color:var(--red)">browser storage is blocked, nothing will persist</span>':''}</div>
+    <div class="note" style="margin-bottom:12px">${pl(S.tasks.length,'ticket')}<span class="sep">·</span>${pl(s.days,'day')} of history${blocked?'<span class="sep">·</span><span style="color:var(--red)">browser storage is blocked, nothing will persist</span>':''}</div>
     <div style="display:flex;gap:7px;flex-wrap:wrap">${S.demo?'<button class="btn" data-a="cleardemo">Clear demo data</button>':''}<button class="btn dgr" data-a="wipe">${ic('trash',14)} Erase everything</button></div>
     <div class="note" style="margin-top:10px">${ic('undo',13)} Everything on this page is undoable, including erasing and importing.${I(INFO.undo[1],INFO.undo[0])}</div>
   </div></div></div></div>
   <div class="card wrap" style="margin-top:12px"><h2>Keyboard</h2><div class="pad"><div class="note" style="gap:16px">
-    ${[[CMD+' K','Search and commands'],[CMD+' Z','Undo'],['N','New ticket'],['1–5','Switch view'],['F','Start the first task'],['Space','Reveal answer in review'],['1–4','Grade a card'],['Esc','Close']].map(([k,v])=>`<span><span class="kbd">${esc(k)}</span> ${esc(v)}</span>`).join('')}
+    ${[[CMD+' K','Search and commands'],[CMD+' Z','Undo'],['N','New ticket'],['1–4','Switch view'],['F','Start the first task'],['Esc','Close']].map(([k,v])=>`<span><span class="kbd">${esc(k)}</span> ${esc(v)}</span>`).join('')}
   </div></div></div>`;
 }
 
@@ -1241,7 +1236,7 @@ function vShared(d){
       <div class="obs-card"><div class="obs-label">📚 Time invested</div><div class="obs-value">${dur(mins)}</div><div class="obs-hint">Study time recorded over 90 days</div></div>
       <div class="obs-card"><div class="obs-label">🔥 Consistency</div><div class="obs-value">${active===0?'Not started':active>=22?'Very consistent':active>=12?'Building a habit':'Needs more regularity'}</div><div class="obs-hint">Recent days with meaningful study</div></div>
       <div class="obs-card"><div class="obs-label">✅ Work finished</div><div class="obs-value">${done===0?'Getting started':done===total?'All current tasks done':done+' tasks completed'}</div><div class="obs-hint">${completion}% of the current task list</div></div>
-      <div class="obs-card"><div class="obs-label">🧠 Recall strength</div><div class="obs-value">${(d.m??0)===0?'Building':(d.m??0)+' mastered'}</div><div class="obs-hint">Review cards retained for 3+ weeks</div></div>
+      
     </div>
     <div class="obs-two">
       <section class="obs-card"><h2>Study activity · last 30 days</h2><div class="obs-hint">Daily logged minutes · hover bars for exact dates</div><svg class="obs-chart" viewBox="0 0 600 150" role="img" aria-label="Daily study minutes over the last 30 days"><line x1="14" y1="128" x2="585" y2="128" stroke="var(--line-2)"/><line x1="14" y1="76" x2="585" y2="76" stroke="var(--line)" stroke-dasharray="3 5"/>${bars}<text x="14" y="145" font-size="10" fill="var(--ink-3)">30 days ago</text><text x="585" y="145" text-anchor="end" font-size="10" fill="var(--ink-3)">Today</text></svg></section>
@@ -1260,7 +1255,7 @@ function vShared(d){
 
 /* ===================== render ===================== */
 function render(){
-  const v={today:vToday,upcoming:vUpcoming,board:vBoard,review:vReview,progress:vProgress,settings:vSettings}[view]();
+  const v={today:vToday,upcoming:vUpcoming,board:vBoard,progress:vProgress,settings:vSettings}[view]||vToday();
   $('#root').innerHTML=shell(v);if(window.lucide&&window.lucide.createIcons)window.lucide.createIcons({attrs:{'stroke-width':1.7}});paintTimer();wireDrag();closePop();
 }
 function wireDrag(){
@@ -1398,7 +1393,7 @@ function openModal(id){
     <div class="fld"><label>Checklist${I(INFO.steps[1],INFO.steps[0])}</label>${stepEditor()}</div>
     <div class="fld"><label>Notes</label><textarea id="m_n" rows="2" placeholder="Optional">${esc(t.notes)}</textarea></div>
     ${hist}
-    <label class="chk"><input type="checkbox" id="m_r" ${t.srs?'checked':''}><span>Add to spaced review when finished${I(INFO.srs[1],INFO.srs[0])}</span></label>
+    
   </div>
   <footer>${id?`<button class="btn dgr" data-a="del" data-id="${id}">${ic('trash',13)} Delete</button><button class="btn" data-a="dup" data-id="${id}">${ic('dup',13)} Duplicate</button>`:''}
   <span class="sp"></span><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="savetask" data-id="${id||''}">${id?'Save':'Create ticket'}</button></footer></div>`;
@@ -1701,7 +1696,7 @@ document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k==='n'){e.preventDefault();openModal()}
   else if(k==='/'){e.preventDefault();openPal()}
-  else if('12345'.includes(e.key)){view=['board','today','upcoming','review','progress'][+e.key-1];sess=null;render()}
+  else if('1234'.includes(e.key)){view=['board','today','upcoming','progress'][+e.key-1];sess=null;render()}
   else if(k==='f'){const b=document.querySelector('.pr [data-a=tstart]');if(b){e.preventDefault();b.click()}}
 });
 addEventListener('scroll',closePop,true);addEventListener('resize',closePop);
