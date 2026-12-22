@@ -12,6 +12,15 @@ let bad=0;const t=(n,c,d)=>{console.log((c?'ok   ':'FAIL ')+n+(d!==undefined&&d!
     t('no console errors or CSP violations on boot',b.logs.length===0,JSON.stringify(b.logs));
     t('boots to Today',await ev(`view`)==='today');
 
+    /* ---- first run: a clear choice, never silent demo data ---- */
+    t('first run shows the welcome choice and no tickets',await ev(`!!document.querySelector('.welcome')&&S.tasks.length===0`));
+    await b.click('[data-a=welcomestart]');await b.wait(100);
+    t('"clean slate" dismisses the welcome and stays empty',await ev(`!document.querySelector('.welcome')&&S.tasks.length===0&&S.welcome===false`));
+    await ev(`localStorage.clear()`);await b.goto(base+'/');
+    await b.click('[data-a=welcomesample]');await b.wait(150);
+    t('"sample data" loads tickets, flagged as sample',await ev(`S.tasks.length>5&&S.demo===true&&S.tasks.every(t=>t.demo)`));
+
+
     /* ---- every view renders cleanly at desktop and phone width ---- */
     for(const [w,h,m] of [[1280,800,false],[390,844,true],[360,740,true]]){
       await b.size(w,h,m);
@@ -52,6 +61,39 @@ let bad=0;const t=(n,c,d)=>{console.log((c?'ok   ':'FAIL ')+n+(d!==undefined&&d!
     await b.click('button.i');await b.wait(150);
     t('info (i) popover opens',await ev(`document.querySelector('#pop').innerHTML.length>10`));
 
+    /* ---- accessibility ---- */
+    await b.goto(base+'/');await b.click('[data-a=welcomesample]');await b.wait(100);
+    for(const [w,h,m] of [[1280,800,false],[390,844,true]]){
+      await b.size(w,h,m);
+      for(const v of ['today','board','upcoming','progress','settings']){
+        await ev("view='"+v+"';render()");await b.wait(120);
+        const n=await ev("[...document.querySelectorAll('button')].filter(x=>x.offsetParent!==null&&!(x.textContent.trim()||x.getAttribute('aria-label'))).length");
+        t(v+' @'+w+'px: every button has an accessible name',n===0,n?n+' unnamed':'');
+      }
+    }
+    const LABELLED="[...document.querySelectorAll('SCOPE .fld')].every(f=>{const l=f.querySelector(':scope>label'),c=f.querySelector('input:not([type=checkbox]),select,textarea');return !l||!c||(c.id&&l.htmlFor===c.id)})";
+    await ev("view='settings';render()");await b.wait(150);
+    t('settings fields are tied to their labels',await ev(LABELLED.replace('SCOPE ','')));
+    await b.size(1280,800);await ev("view='today';render()");
+    await b.click('[data-a=new]');await b.wait(250);
+    t('dialog is labelled for screen readers',await ev("!!document.querySelector('.mbox[role=dialog][aria-label=\"New ticket\"]')"));
+    t('ticket fields are tied to their labels',await ev(LABELLED.replace('SCOPE','#modal')));
+    await ev("(()=>{const f=[...document.querySelectorAll('#modal button,#modal input,#modal select,#modal textarea')].filter(x=>!x.disabled&&x.offsetParent!==null);f[f.length-1].focus();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}))})()");
+    t('Tab wraps inside an open dialog instead of leaving it',await ev("document.querySelector('#modal').contains(document.activeElement)"));
+    await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))");await b.wait(100);
+    t('Escape closes the dialog',await ev("!document.querySelector('#modal').classList.contains('on')"));
+
+    /* ---- phone: undo is reachable, touch targets are real ---- */
+    await b.size(390,844,true);await ev("view='today';render()");await b.wait(150);
+    t('phone: undo and redo are visible in the header',await ev("(()=>{const e=document.querySelector('.hd-undo .btn');return !!e&&e.offsetParent!==null&&e.getBoundingClientRect().width>=38})()"));
+    const n1=await ev("S.tasks.length");
+    await ev("snap('x');addTask({title:'to undo'});save();render()");
+    await b.click('.hd-undo [data-a=undo]');await b.wait(200);
+    t('phone: the header undo button undoes the last change',await ev("S.tasks.length")===n1);
+    t('phone: plan action buttons are at least 40px tall',await ev("[...document.querySelectorAll('.pr .acts .btn')].every(e=>e.getBoundingClientRect().height>=40)"));
+    t('phone: nav items are at least 48px tall',await ev("[...document.querySelectorAll('.rail .nv')].every(e=>e.getBoundingClientRect().height>=48)"));
+    await b.size(1280,800);
+
     /* ---- service worker, offline, installability ---- */
     await b.goto(base+'/');await b.wait(1800);
     t('service worker active',await ev(`navigator.serviceWorker.getRegistration().then(r=>!!(r&&r.active))`));
@@ -66,7 +108,7 @@ let bad=0;const t=(n,c,d)=>{console.log((c?'ok   ':'FAIL ')+n+(d!==undefined&&d!
     /* ---- data safety ---- */
     await ev(`localStorage.setItem('meandme_v1','{not json')`);await b.goto(base+'/');
     t('unreadable data is preserved, not overwritten',await ev(`localStorage.getItem('meandme_v1_unreadable')==='{not json'`));
-    await ev(`localStorage.clear()`);await b.goto(base+'/');
+    await ev(`localStorage.clear()`);await b.goto(base+'/');await b.click('[data-a=welcomesample]');await b.wait(100);
     await ev(`(()=>{const d=JSON.parse(localStorage.getItem('meandme_v1'));d.tasks.push({...d.tasks[0],id:'zz9',title:'From another tab',no:9999});dispatchEvent(new StorageEvent('storage',{key:'meandme_v1',newValue:JSON.stringify(d)}))})()`);
     t('edits from another tab are picked up',await ev(`S.tasks.some(x=>x.id==='zz9')`));
 
