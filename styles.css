@@ -141,14 +141,24 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--lime);bo
 input[type=checkbox]{width:16px;height:16px;padding:0;accent-color:var(--lime)}
 input[type=time],input[type=number],input[type=date]{font-family:var(--mono);font-size:13px}
 /* native pickers (iOS/Safari) ignore width and centre their text: make them behave like every other field */
-input[type=time],input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;text-align:left;line-height:normal}
-input[type=time]::-webkit-date-and-time-value,input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
-input[type=time]::-webkit-calendar-picker-indicator,input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto}
+input[type=time],input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;text-align:left}
+input[type=time]::-webkit-calendar-picker-indicator,input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto;flex:none}
+/* iOS and iPadOS draw the value at the top of a tall box: centre it there only */
+@supports (-webkit-touch-callout:none){
+  input[type=time],input[type=date]{display:flex;align-items:center;line-height:1;padding-top:0;padding-bottom:0}
+  input[type=time]::-webkit-datetime-edit,input[type=date]::-webkit-datetime-edit{display:flex;align-items:center;flex:1 1 0;min-width:0;padding:0;line-height:1}
+  input[type=time]::-webkit-datetime-edit-fields-wrapper,input[type=date]::-webkit-datetime-edit-fields-wrapper{display:flex;align-items:center;padding:0}
+  input[type=time]::-webkit-date-and-time-value,input[type=date]::-webkit-date-and-time-value{display:flex;align-items:center;text-align:left;margin:0;min-height:0;height:100%}
+}
 
 .fld{margin-bottom:var(--s4)}
 .fld>label{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s3)}
 .row2>*{min-width:0}
+/* an input with its button: one height, whatever the device */
+.inrow{display:flex;align-items:stretch;gap:var(--s2)}
+.inrow>input{flex:1 1 auto;min-width:0}
+.inrow>.btn{flex:none;height:auto}
 .chk{display:flex;align-items:center;gap:var(--s2);font-size:var(--fs-md);cursor:pointer}
 .chk input{flex:none}
 
@@ -203,7 +213,8 @@ main>*{max-width:1080px;margin-inline:auto}
 .phd{position:relative;display:flex;align-items:flex-end;gap:var(--s4);flex-wrap:wrap;padding:var(--s6) 0 0}
 .phd h1{font-size:var(--fs-2xl);font-weight:600;letter-spacing:-.04em;line-height:1.1}
 .phd .sub{display:block;margin-top:4px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-.phd .sub .sep{margin:0 6px}
+.phd .sub .sseg{display:inline-block;max-width:100%}
+.phd .sub .sseg:not(:last-child)::after{content:"·";margin:0 6px}
 .phd .acts{margin-left:auto;display:flex;gap:var(--s2);align-items:center}
 .phd .acts select{width:auto;height:34px;padding:0 32px 0 12px;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
 .hd-undo{display:none}
@@ -558,7 +569,7 @@ main>*{max-width:1080px;margin-inline:auto}
   .pr .tm .dash{display:inline}
   .pr>div:nth-child(3){grid-column:2;grid-row:2;min-width:0}
   .pr .acts{grid-column:2;grid-row:3;margin-top:2px}
-  .pr .acts .btn.sm{height:44px;padding:0 var(--s4);font-size:12px;border-radius:10px}
+  .pr .acts .btn.sm{height:44px;padding:0 var(--s4);font-size:12px;border-radius:var(--r2)}
   .pr .acts .btn.sm.icon{flex:none;width:48px;padding:0}
   .pr .acts .btn.sm:not(.icon){flex:1}
   .pr .ti{font-size:17px;font-weight:500}
@@ -604,7 +615,7 @@ main>*{max-width:1080px;margin-inline:auto}
   .mbox .seg button{height:40px}
   .mbox footer{padding:var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom))}
   .mbox footer .sp{display:none}
-  .mbox footer .btn{flex:1 1 0;min-height:48px;border-radius:10px}
+  .mbox footer .btn{flex:1 1 0;min-height:48px;border-radius:var(--r2)}
   .mbox footer .btn.pri{flex:2 1 0}
   .mbox footer:has(.btn.dgr) .btn.pri{order:-1;flex:1 1 100%}
   #modal.top{align-items:flex-start;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 0}
@@ -619,7 +630,7 @@ main>*{max-width:1080px;margin-inline:auto}
   #toast .ub{height:36px}
   #timer:not(.focus-mode){left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));flex-wrap:wrap;width:auto;max-width:none;gap:var(--s2) var(--s3);padding:var(--s3) var(--s4);transform:none}
   #timer:not(.focus-mode) .nm{flex:1 1 60%;min-width:0;max-width:none}
-  #timer:not(.focus-mode) .btn{flex:1 1 28%;min-height:44px;border-radius:10px}
+  #timer:not(.focus-mode) .btn{flex:1 1 28%;min-height:44px;border-radius:var(--r2)}
   .focus-top{padding:calc(env(safe-area-inset-top,0px) + 14px) var(--s4) var(--s3)}
   .focus-actions{flex-direction:column;width:100%;max-width:340px;margin-top:var(--s8);padding:0 var(--s5)}
   .focus-actions .btn{width:100%;height:52px;border-radius:12px}
@@ -651,6 +662,7 @@ main>*{max-width:1080px;margin-inline:auto}
   #modal{align-items:center;padding:var(--s5)}
   .mbox{max-width:520px;max-height:88vh;border-radius:var(--r4);border-bottom:1px solid var(--line-2)}
   #modal:not(.top) .mbox::before{display:none}
+  .mbox footer .btn{flex:none;min-height:0}
 }
 @media (min-width:861px){
   /* tab bar: five tabs in a tidy centred group instead of spread across the screen */
@@ -660,4 +672,13 @@ main>*{max-width:1080px;margin-inline:auto}
   /* wide enough for a full seven-day board without sideways scrolling */
   main>*,.wrap{max-width:1280px}
   .week-board{grid-auto-columns:minmax(150px,1fr)}
+}
+
+/* Touch sizing: phones and touch screens of any width share one control scale, so a button never sits beside a shorter field */
+@media (max-width:860px),(pointer:coarse){
+  .btn:not(.sm):not(.icon){min-height:46px}
+  .btn.icon:not(.sm){min-width:46px;min-height:46px}
+  .btn.sm{min-height:38px}
+  .btn.sm.icon{min-width:38px}
+  input:not([type=checkbox]),select{height:46px}
 }

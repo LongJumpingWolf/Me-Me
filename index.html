@@ -464,7 +464,9 @@ function shell(body){
   <button class="nv ${view==='settings'?'on':''}" data-a="go" data-v="settings" title="Settings" ${view==='settings'?'aria-current="page"':''}>${ic('cog')}<span class="lbl">Settings</span></button></div></aside>
   <main id="main">${body}</main></div>`;
 }
-function phead(title,sub,acts=''){return`<div class="phd"><div><h1>${title}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><div class="hd-undo">${undoBtns()}</div><div class="acts">${acts}</div></div>`}
+/* subtitle segments stay whole when the line wraps, so a separator never starts a line */
+const subSegs=sub=>String(sub).split('<span class="sep">·</span>').map(x=>`<span class="sseg">${x.trim()}</span>`).join(' ');
+function phead(title,sub,acts=''){return`<div class="phd"><div><h1>${title}</h1>${sub?`<div class="sub">${subSegs(sub)}</div>`:''}</div><div class="hd-undo">${undoBtns()}</div><div class="acts">${acts}</div></div>`}
 const stepsList=t=>t.steps&&t.steps.length?`<ul class="steps">${t.steps.map(s=>`<li class="${s.done?'on':''}"><button data-a="step" data-id="${t.id}" data-s="${s.id}"><span class="box">${ic('check',10)}</span><span>${esc(s.text)}</span></button></li>`).join('')}</ul>`:'';
 
 function vToday(){
@@ -544,7 +546,7 @@ function vBoard(){
   const loose=list.filter(t=>!t.due&&t.status!=='done').sort(sort);
   const shownLoose=unscheduledOpen?loose:loose.slice(0,4);
   return running+phead('Board',`${pl(list.length,'ticket')}<span class="sep">·</span>7-day rolling view <span class="sep">·</span>drag tickets between days`,sel)
-    +`<div class="week-nav"><button class="btn" data-a="boardweek" data-v="-1"><span style="display:inline-flex;transform:scaleX(-1)">${ic('chev',13)}</span><span>Previous<span class="wl"> 7 days</span></span></button><div class="week-range">${weekLabel}${todayInWindow?' · Today first':''}</div><button class="btn" data-a="boardweek" data-v="1"><span>Next<span class="wl"> 7 days</span></span>${ic('chev',13)}</button><button class="btn quiet" data-a="boardtoday" ${todayInWindow?'disabled':''}>Today</button></div>
+    +`<div class="week-nav"><button class="btn" data-a="boardweek" data-v="-1"><span style="display:inline-flex;transform:scaleX(-1)">${ic('chev',13)}</span><span>Previous<span class="wl"> 7 days</span></span></button><div class="week-range">${weekLabel}${todayInWindow?' · Today first':''}</div><button class="btn" data-a="boardweek" data-v="1"><span>Next<span class="wl"> 7 days</span></span>${ic('chev',13)}</button><button class="btn" data-a="boardtoday" ${todayInWindow?'disabled':''}>Today</button></div>
     <div class="week-board">${dayCols}</div>
     ${loose.length?`<section class="loose-board"><header><div><strong>Unscheduled · Parking lot</strong><div class="loose-hint">Quick-capture tasks to organise and schedule later. Drag one onto a day when you're ready.</div></div><button class="btn sm" data-a="unscheduledtoggle" aria-expanded="${unscheduledOpen}">${unscheduledOpen?'Show less':'Show all'} · ${loose.length} ${ic('chev',12)}</button></header><div class="loose-grid">${shownLoose.map(t=>`<article class="day-task ${t.status==='done'?'is-done':''}" draggable="true" data-date-card="${t.id}" data-a="edit" data-id="${t.id}" style="--subject:${subj(t.subject).color}"><div class="day-task-top"><span class="day-status">${t.status==='doing'?'In progress':t.status==='waiting'?'Waiting':'Queue'}</span><span class="day-priority">${esc(TIER[t.tier]||'')}</span></div><div class="day-task-title">${esc(t.title)}</div><div class="day-task-meta"><i style="background:${subj(t.subject).color}"></i>${esc(subj(t.subject).name)}</div></article>`).join('')}</div></section>`:''}`;
 }
@@ -613,7 +615,7 @@ function vSettings(){
     ${S.subjects.map(x=>`<div class="sbj"><span class="dot" style="background:${x.color}"></span>${esc(x.name)}
       <span class="ct">${pl(S.tasks.filter(t=>t.subject===x.id).length,'ticket')}</span>
       <button class="btn sm icon quiet" data-a="editsub" data-id="${x.id}" title="Edit">${ic('pen',13)}</button></div>`).join('')}
-    <div style="display:flex;gap:7px;margin-top:12px"><input id="newsub" placeholder="Add a subject"><button class="btn" data-a="addsub">Add</button></div>
+    <div class="inrow" style="margin-top:12px"><input id="newsub" placeholder="Add a subject"><button class="btn" data-a="addsub">Add</button></div>
   </div></div>
   <div class="card" style="margin-bottom:12px"><h2>App${I(INFO.pwa[1],INFO.pwa[0])}</h2><div class="pad">
     <div class="note" style="margin-bottom:${installEvt?12:0}px">${standalone()?'Running as an installed app.':installEvt?'Install it for its own window, home-screen icon and offline use.':'Works offline once opened. Use your browser menu to install it.'}</div>
@@ -868,7 +870,7 @@ function openBulk(){
     <div class="row2" id="bk_every"><div class="fld"><label>Every how many <span id="bk_unit">weeks</span></label><input id="bk_n" type="number" min="1" max="52" value="1"></div><div class="fld"><label>Starting</label><input id="bk_start" type="date" value="${t0}"></div></div>
     <div id="bk_range"><div class="fld"><label>For how long</label><div class="seg" style="grid-template-columns:repeat(4,1fr)">${BK_RANGES.map(([k,v])=>`<button data-a="bkrange" data-v="${k}">${k}</button>`).join('')}</div></div>
     <div class="row2"><div class="fld"><label>Until</label><input id="bk_end" type="date"></div><div class="fld"><label>Or stop after</label><input id="bk_count" type="number" min="1" placeholder="times"></div></div></div>
-    <div class="fld" id="bk_dw" hidden><label>Dates, YYYY-MM-DD${I('Paste or type any list of dates: one per line, or separated by commas or spaces. Past dates are ignored.','Dates')}</label><div style="display:flex;gap:6px;margin-bottom:6px"><input id="bk_pick" type="date"><button type="button" class="btn" data-a="bkadd">Add</button></div><textarea id="bk_dates" rows="3"></textarea></div>
+    <div class="fld" id="bk_dw" hidden><label>Dates, YYYY-MM-DD${I('Paste or type any list of dates: one per line, or separated by commas or spaces. Past dates are ignored.','Dates')}</label><div class="inrow" style="margin-bottom:6px"><input id="bk_pick" type="date"><button type="button" class="btn" data-a="bkadd">Add</button></div><textarea id="bk_dates" rows="3"></textarea></div>
     <div class="fld" id="bk_nw"><label class="chk"><input type="checkbox" id="bk_nowe"> Skip weekends</label></div>
     <div class="fld"><label>Skip these dates${I('Holidays, exams, trips. Those days get no ticket.','Skip dates')}</label><textarea id="bk_skip" rows="1" placeholder="2026-12-25, 2027-01-01"></textarea></div>
     <div class="fld"><label class="chk"><input type="checkbox" id="bk_lapse" checked> If I miss a day, drop that ticket${I('Missed tickets disappear instead of piling up on tomorrow. Turn it off to let them carry over like normal tickets.','Dropping missed tickets')}</label></div>
@@ -899,7 +901,7 @@ function shiftStart(t){if(!t.start&&!t.lead)return;const st=t.due?addDays(t.due,
 /* ===================== modals ===================== */
 function stepEditor(){
   return`<ul class="steps" id="msteps">${mSteps.map(s=>`<li class="${s.done?'on':''}"><button type="button" data-a="mstep" data-s="${s.id}"><span class="box">${ic('check',10)}</span><span>${esc(s.text)}</span></button><button type="button" class="btn sm icon quiet" data-a="mstepdel" data-s="${s.id}">${ic('x',12)}</button></li>`).join('')}</ul>
-  <div style="display:flex;gap:6px;margin-top:7px"><input id="newstep" placeholder="Add a step" data-enter="step"><button type="button" class="btn" data-a="mstepadd">Add</button></div>`;
+  <div class="inrow" style="margin-top:7px"><input id="newstep" placeholder="Add a step" data-enter="step"><button type="button" class="btn" data-a="mstepadd">Add</button></div>`;
 }
 function openModal(id){
   const t=id?S.tasks.find(x=>x.id===id):{title:'',subject:S.subjects[0].id,tier:'flex',est:30,due:'',notes:'',status:'queue',logged:0,steps:[],repeat:null,sessions:[]};
