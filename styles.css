@@ -389,7 +389,7 @@ main>*{max-width:1080px;margin-inline:auto}
 .welcome .row{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s5)}
 
 /* ---------- 11. Floating layers ---------- */
-#pop{position:fixed;z-index:70;display:none;max-width:320px;padding:var(--s3) var(--s4);background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r3);box-shadow:var(--sh-pop);font-size:var(--fs-md);line-height:1.55;color:var(--ink-2)}
+#pop{position:fixed;z-index:110;display:none;max-width:320px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:var(--s3) var(--s4);background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r3);box-shadow:var(--sh-pop);font-size:var(--fs-md);line-height:1.55;color:var(--ink-2)}
 #pop.on{display:block}
 #pop b{display:block;margin-bottom:4px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--limet)}
 #pop .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s2)}
