@@ -8,6 +8,7 @@ A study planner for timetables that never survive contact with real life. The sc
 - **Focus timer** with resumable sessions, **checklists**, **repeating tickets**, **undo and redo** for everything (Ctrl+Z, or the header buttons on a phone), and a command palette (Ctrl+K).
 - **Schedule many**: add the same tickets across days, weeks, months or years in one go (daily, weekly on chosen days, monthly, yearly, or a list of dates), with skip dates, a live preview and one-tap undo. Up to 10,000 tickets per batch. Future tickets stay off today's plan until their day, and missed ones can be dropped instead of piling up.
 - **Progress** measured against your own past, never against anyone else.
+- **Safe backup import**: validates the complete Me&Me JSON backup before changes, previews its contents, merges instead of replacing, skips duplicate tickets/history days, remaps conflicting IDs, and keeps local settings. Import is undoable.
 - **Sync across devices**: end-to-end encrypted. Phone and laptop share one plan; changes merge per ticket, so editing on two devices never loses work.
 - **Installable and offline**: works as an app on phone and desktop, and keeps working with no connection.
 - **Live read-only progress link** (optional) so a parent or mentor can follow along.
