@@ -1,0 +1,40 @@
+// Import policy regression tests. Runs the production import functions in isolation.
+const fs=require('fs'),path=require('path');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const start=html.indexOf('function importDateOK(v){');
+const end=html.indexOf('function exportData(){',start);
+if(start<0||end<0)throw new Error('Import functions not found');
+const source=html.slice(start,end);
+const make=new Function('S','clone','uid','ymd',source+';return {validateBackup,importBackup};');
+const assert=(ok,msg)=>{if(!ok)throw new Error(msg);console.log('ok   '+msg)};
+const clone=x=>JSON.parse(JSON.stringify(x));
+let next=0;const uid=()=> 'new'+(++next);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const subject={id:'bio',name:'Biology',color:'#00b894'};
+const task={id:'t1',no:1,title:'Cell injury',subject:'bio',tier:'flex',status:'queue',est:60,logged:0,due:null,created:'2026-01-01',steps:[],sessions:[]};
+const backup={v:2,seq:2,subjects:[subject],tasks:[task],log:{'2026-01-01':{min:30,done:0,bySubject:{bio:30}}}};
+const state=()=>({seq:10,subjects:[{id:'local',name:'General',color:'#000'}],tasks:[],log:{},settings:{theme:'dark'},demo:false});
+{
+ const api=make(state(),clone,uid,ymd);
+ assert(api.validateBackup(backup),'accepts a valid Me&Me backup');
+ for(const bad of [{tasks:[]},{...backup,tasks:[{...task,id:''}]},{...backup,tasks:[task,task]},{...backup,log:{bad:{min:4}}}]){
+   let threw=false;try{api.validateBackup(bad)}catch(_){threw=true}
+   assert(threw,'rejects malformed backup before import');
+ }
+}
+{
+ const S=state(),api=make(S,clone,uid,ymd),r=api.importBackup(backup);
+ assert(r.tasksAdded===1&&S.tasks.length===1,'imports new tickets');
+ assert(r.subjectsAdded===1&&S.subjects.length===2,'adds missing subjects');
+ assert(r.historyAdded===1&&S.log['2026-01-01'].min===30,'imports missing history days');
+ assert(S.settings.theme==='dark','preserves local settings');
+ const again=api.importBackup(backup);
+ assert(again.tasksAdded===0&&again.tasksSkipped===1&&again.historyAdded===0,'skips duplicate tickets and existing history days');
+}
+{
+ const S=state();S.tasks=[{...task,title:'A different local task'}];
+ const incoming={...backup,tasks:[{...task,title:'Imported conflicting ticket'}]};
+ const api=make(S,clone,uid,ymd),r=api.importBackup(incoming);
+ assert(r.tasksAdded===1&&r.remapped===1&&S.tasks[1].id!=='t1','remaps conflicting ticket IDs without overwriting');
+}
+console.log('IMPORT RULE TESTS PASS');
