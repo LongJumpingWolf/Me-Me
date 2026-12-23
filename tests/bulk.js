@@ -74,6 +74,7 @@ let bad=0;const t=(n,c,d)=>{console.log((c?'ok   ':'FAIL ')+n+(d!==undefined&&d!
     const sid=await ev(`S.tasks.find(k=>k.series).id`);
     await ev(`openModal(${JSON.stringify(sid)})`);await b.wait(80);
     t('the editor offers to delete the whole series',await ev(`!!document.querySelector('[data-a=delseries]')`));
+    await ev(`window.confirm=()=>true`);
     await b.click('[data-a=delseries]');await b.wait(150);
     t('delete series removes the rest',await ev(`S.tasks.filter(k=>k.series).length`)===0);
     await ev(`undo()`);t('and it can be undone',await ev(`S.tasks.filter(k=>k.series).length`)===cnt);
@@ -87,6 +88,14 @@ let bad=0;const t=(n,c,d)=>{console.log((c?'ok   ':'FAIL ')+n+(d!==undefined&&d!
     await ev(`(()=>{S.tasks=[];const k=addTask({title:'Missed',tier:'flex',due:addDays(today(),-1),start:addDays(today(),-1),lapse:true});const k2=addTask({title:'Keeps',tier:'flex',due:addDays(today(),-1),lapse:false});S.day.date=addDays(today(),-1);rollover();})()`);
     t('lapse drops missed tickets, keeps ordinary ones',await ev(`S.tasks.length===1&&S.tasks[0].title==='Keeps'&&S.lapsed===1`),await ev(`JSON.stringify(S.tasks.map(x=>x.title))`));
     t('and tells you once',await ev(`insights(buildPlan()).some(i=>/lapsed/.test(i.h))`));
+    /* ---- safety: lapse never eats worked-on or deadline tickets ---- */
+    await ev(`(()=>{S.tasks=[];const y=addDays(today(),-1);addTask({title:'Worked',tier:'flex',due:y,lapse:true,logged:20});addTask({title:'Deadline',tier:'deadline',due:y,lapse:true});addTask({title:'Gone',tier:'flex',due:y,lapse:true});S.day.date=y;rollover()})()`);
+    t('lapse keeps tickets with logged time and deadlines',await ev(`S.tasks.map(x=>x.title).sort().join()==='Deadline,Worked'&&S.lapsedNames[0]==='Gone'`),await ev(`JSON.stringify(S.tasks.map(x=>x.title))`));
+    /* ---- deadline lead time spreads work from its start, and survives a move ---- */
+    t('deadline slice is divided from its start date',await ev(`(()=>{S.tasks=[];const k=addTask({title:'D',tier:'deadline',est:300,due:addDays(today(),10),start:addDays(today(),7),lead:3});const r=projectDay(addDays(today(),7));return r.min===75})()`));
+    t('moving a deadline ticket keeps its lead',await ev(`(()=>{const k=S.tasks[0];k.due=addDays(today(),20);shiftStart(k);return k.start===addDays(today(),17)})()`));
+    /* ---- fingerprints do not depend on key order ---- */
+    t('sync fingerprint ignores key order and u',await ev(`fpItem({a:1,b:{y:1,x:2},u:5})===fpItem({u:9,b:{x:2,y:1},a:1})`));
 
     /* ---- scale: ten thousand tickets ---- */
     await ev(`(()=>{S.tasks=[];localStorage.clear();})()`);

@@ -180,8 +180,10 @@ function applyTheme(){const t=S&&S.settings.theme;
 function rollover(){
   const t=today();if(S.day.date===t)return;
   let lapsed=0;
-  S.tasks=S.tasks.filter(k=>{const last=k.due||k.start;if(k.lapse&&k.status!=='done'&&k.status!=='doing'&&last&&last<t){lapsed++;return false}return true});
-  S.lapsed=lapsed;S.lapsedDay=t;
+  const names=[];
+  /* only untouched, non-deadline tickets lapse: anything with time logged, steps ticked or a deadline is kept */
+  S.tasks=S.tasks.filter(k=>{const last=k.due||k.start;if(k.lapse&&k.tier!=='deadline'&&k.status!=='done'&&k.status!=='doing'&&!(k.logged>0)&&!(k.steps||[]).some(x=>x.done)&&last&&last<t){lapsed++;if(names.length<8)names.push(k.title);return false}return true});
+  S.lapsed=lapsed;S.lapsedDay=t;S.lapsedNames=names;
   const lp=S.lastPlan;
   if(lp&&lp.date<t)lp.ids.forEach(id=>{const k=S.tasks.find(x=>x.id===id);
     if(k&&k.status!=='done'&&k.lastWorked!==lp.date&&k.postponedOn!==lp.date){k.postponed++;k.rolled=(k.rolled||0)+1}});
@@ -297,7 +299,7 @@ function projectDay(d){
     if(t.start&&t.start>d)return;
     if(t.start&&t.start===d&&t.start>t0&&t.tier!=='deadline'){out.push({t,min:Math.max(15,rem(t)),why:'scheduled'});min+=Math.max(15,rem(t));return}
     if(t.tier==='deadline'&&t.due&&t.due>=d&&t.due>t0){
-      const days=dbt(t0,t.due)+1,r=rem(t);if(!r)return;
+      const from=t.start&&t.start>t0?t.start:t0,days=Math.max(1,dbt(from,t.due)+1),r=rem(t);if(!r)return;
       const slice=Math.min(r,Math.max(15,Math.ceil(r/days/5)*5));
       out.push({t,min:slice,why:'daily slice'});min+=slice;
     }else if(t.tier==='deadline'&&t.due&&t.due<t0&&d===t0){out.push({t,min:rem(t),why:'overdue'});min+=rem(t)}
@@ -310,7 +312,7 @@ function projectDay(d){
 /* ===================== insights ===================== */
 function insights(p){
   const out=[],t0=today();
-  if(S.lapsed>0&&S.lapsedDay===t0)out.push({l:'info',h:`${pl(S.lapsed,'scheduled ticket')} lapsed`,x:'These were scheduled for days that have passed and were set to drop if missed, so they were cleared instead of piling up.'});
+  if(S.lapsed>0&&S.lapsedDay===t0)out.push({l:'info',h:`${pl(S.lapsed,'scheduled ticket')} lapsed`,x:'These were scheduled for days that have passed and were set to drop if missed, so they were cleared instead of piling up. '+(S.lapsedNames&&S.lapsedNames.length?'Dropped: '+S.lapsedNames.map(n=>'“'+n+'”').join(', ')+(S.lapsed>S.lapsedNames.length?' and more':'')+'. ':'')+'Tickets you had worked on, and deadlines, are never dropped.'});
   S.tasks.filter(t=>t.status!=='done'&&!(t.start&&t.start>t0)).forEach(t=>{
     if(t.tier==='flex'&&t.postponed>=3)out.push({l:'danger',h:`“${t.title}” postponed ${t.postponed} times`,x:'This keeps getting moved. Do ten minutes of it, cut it down to something you will start, or delete it.'});
     else if(t.tier==='flex'&&t.postponed===2)out.push({l:'warn',h:`“${t.title}” postponed twice`,x:'One more postponement flags it. Ten minutes today clears it.'});
@@ -800,7 +802,7 @@ function parseLines(txt,def){
     return{title:title.slice(0,200),est:Math.min(1440,Math.max(5,est))};
   }).filter(x=>x.title);
 }
-let bkMode='weekly',bkTier='flex',bkDays=[1,2,3,4,5];
+let bkT=0,bkMode='weekly',bkTier='flex',bkDays=[1,2,3,4,5];
 const BK_MODES=[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly'],['yearly','Yearly'],['dates','Dates']];
 const BK_RANGES=[['1W','1 week'],['1M','1 month'],['3M','3 months'],['6M','6 months'],['1Y','1 year'],['2Y','2 years'],['5Y','5 years']];
 const bkVal=id=>(document.getElementById(id)||{}).value;
@@ -842,6 +844,7 @@ function bulkModeUI(){
   $('#bk_w').hidden=bkMode!=='weekly';$('#bk_every').hidden=dm;$('#bk_range').hidden=dm;$('#bk_dw').hidden=!dm;$('#bk_nw').hidden=dm;
   const u={daily:'day',weekly:'week',monthly:'month',yearly:'year'}[bkMode];if(u)$('#bk_unit').textContent=u+'s';
   const lead=$('#bk_leadw');if(lead)lead.hidden=bkTier!=='deadline';
+  const lp=$('#bk_lapse');if(lp&&lp.dataset.t!==bkTier){lp.dataset.t=bkTier;lp.checked=bkTier!=='deadline'}
 }
 function bulkRange(k){
   const st=bkVal('bk_start')||today(),n=parseInt(k,10),u=k.slice(-1);
@@ -861,7 +864,7 @@ function openBulk(){
     <div class="fld"><label>Priority</label><div class="seg">${Object.entries(TIER).map(([k,v])=>`<button data-a="bktier" data-v="${k}" class="${k===bkTier?'on':''}">${v}</button>`).join('')}</div></div>
     <div class="fld" id="bk_leadw" hidden><label>Appears on the plan</label><select id="bk_lead">${[[0,'On its day'],[1,'1 day before'],[3,'3 days before'],[7,'A week before'],[14,'Two weeks before']].map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
     <div class="fld"><label>Repeat</label><div class="seg" style="grid-template-columns:repeat(5,1fr)">${BK_MODES.map(([k,v])=>`<button data-a="bkmode" data-v="${k}" class="${k===bkMode?'on':''}">${v}</button>`).join('')}</div></div>
-    <div class="fld" id="bk_w"><label>On these days</label><div class="seg" style="grid-template-columns:repeat(7,1fr)">${[[1,'M'],[2,'T'],[3,'W'],[4,'T'],[5,'F'],[6,'S'],[0,'S']].map(([k,v])=>`<button data-a="bkday" data-v="${k}" class="${bkDays.includes(k)?'on':''}" aria-pressed="${bkDays.includes(k)}" aria-label="${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][k]}">${v}</button>`).join('')}</div></div>
+    <div class="fld" id="bk_w"><label>On these days</label><div class="seg" style="grid-template-columns:repeat(7,1fr)">${[[1,'Mo'],[2,'Tu'],[3,'We'],[4,'Th'],[5,'Fr'],[6,'Sa'],[0,'Su']].map(([k,v])=>`<button data-a="bkday" data-v="${k}" class="${bkDays.includes(k)?'on':''}" aria-pressed="${bkDays.includes(k)}" aria-label="${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][k]}">${v}</button>`).join('')}</div></div>
     <div class="row2" id="bk_every"><div class="fld"><label>Every how many <span id="bk_unit">weeks</span></label><input id="bk_n" type="number" min="1" max="52" value="1"></div><div class="fld"><label>Starting</label><input id="bk_start" type="date" value="${t0}"></div></div>
     <div id="bk_range"><div class="fld"><label>For how long</label><div class="seg" style="grid-template-columns:repeat(4,1fr)">${BK_RANGES.map(([k,v])=>`<button data-a="bkrange" data-v="${k}">${k}</button>`).join('')}</div></div>
     <div class="row2"><div class="fld"><label>Until</label><input id="bk_end" type="date"></div><div class="fld"><label>Or stop after</label><input id="bk_count" type="number" min="1" placeholder="times"></div></div></div>
@@ -884,14 +887,14 @@ function bulkCreate(){
     if(b.have.has(L.title.toLowerCase()+'|'+d))continue;
     let id;do{id=uid()}while(ids.has(id));ids.add(id);
     const t={id,no:S.seq++,title:L.title,subject,tier:bkTier,status:'queue',est:L.est,logged:0,due:d,created:t0,postponed:0,notes:'',skip:null,lastWorked:null,steps:[],repeat:null,sessions:[],series:sid,lapse};
-    const st=bkTier==='deadline'?addDays(d,-lead):d;if(st>t0)t.start=st;
+    const st=bkTier==='deadline'?addDays(d,-lead):d;if(bkTier==='deadline'&&lead)t.lead=lead;if(st>t0)t.start=st;
     S.tasks.push(t);
   }
   save();closeModal();render();
   toast(`${b.n.toLocaleString()} ${b.n===1?'ticket':'tickets'} scheduled.`,{label:'Undo',a:'undo'});
 }
 /* when a scheduled ticket is moved, its "not before" date moves with it */
-function shiftStart(t){if(!t.start)return;if(t.tier!=='deadline'&&t.due&&t.due>today())t.start=t.due;else delete t.start}
+function shiftStart(t){if(!t.start&&!t.lead)return;const st=t.due?addDays(t.due,-(t.tier==='deadline'?t.lead||0:0)):'';if(st&&st>today())t.start=st;else delete t.start}
 
 /* ===================== modals ===================== */
 function stepEditor(){
@@ -1199,7 +1202,7 @@ const syncSnapshot=()=>{const o={...S};delete o.timer;return o};
 const canonSync=()=>canon(syncSnapshot());
 
 /* change stamps: every ticket, subject and day remembers when it last changed; deletions leave a tombstone */
-const fpItem=o=>{const c={...o};delete c.u;return JSON.stringify(c)};
+const fpItem=o=>canon(o,'u');
 const STAMP={tasks:new Map(),subjects:new Map(),log:new Map(),settings:'',doc:''};
 const docFp=()=>canon({day:S.day,lastPlan:S.lastPlan,seq:S.seq,start:S.start,lastBackup:S.lastBackup,demo:S.demo,welcome:S.welcome});
 function stampInit(){
@@ -1419,12 +1422,13 @@ document.addEventListener('click',e=>{
     case'bulk':openBulk();break;
     case'bkmode':bkMode=v;bulkModeUI();bulkPreview();break;
     case'bktier':bkTier=v;document.querySelectorAll('[data-a=bktier]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));bulkModeUI();bulkPreview();break;
-    case'bkday':{const k=+v;bkDays=bkDays.includes(k)?bkDays.filter(x=>x!==k):[...bkDays,k];el.classList.toggle('on',bkDays.includes(k));el.setAttribute('aria-pressed',bkDays.includes(k));bulkPreview();break}
+    case'bkday':{const k=+v;if(bkDays.includes(k)&&bkDays.length===1){toast('Keep at least one day.');break}bkDays=bkDays.includes(k)?bkDays.filter(x=>x!==k):[...bkDays,k];el.classList.toggle('on',bkDays.includes(k));el.setAttribute('aria-pressed',bkDays.includes(k));bulkPreview();break}
     case'bkrange':bulkRange(v);bulkPreview();break;
     case'bkadd':{const p=$('#bk_pick');if(p&&p.value){const t=$('#bk_dates');t.value=isoList(t.value+' '+p.value).join('\n');p.value='';bulkPreview()}break}
     case'bkcreate':bulkCreate();break;
     case'delseries':{const t=S.tasks.find(x=>x.id===id);if(!t||!t.series)return;
       const rest=S.tasks.filter(x=>x.series===t.series&&x.status!=='done'),n=rest.length;
+      if(!confirm(`Delete ${pl(n,'ticket')} in this schedule?`))return;
       snap(`Deleted ${n} scheduled tickets`);S.tasks=S.tasks.filter(x=>!(x.series===t.series&&x.status!=='done'));save();closeModal();render();
       toast(`${pl(n,'ticket')} deleted.`,{label:'Undo',a:'undo'});break}
     case'edit':openModal(id);break;
@@ -1542,7 +1546,7 @@ document.addEventListener('click',e=>{
       toast('Everything erased.',{label:'Undo',a:'undo'});break}
   }
 });
-document.addEventListener('input',e=>{if(e.target.id==='palq'&&pal){pal.q=e.target.value;pal.sel=0;drawPal()}if(e.target.id==='m_e')updatePreview();if(e.target.id&&e.target.id.startsWith('bk_'))bulkPreview()});
+document.addEventListener('input',e=>{if(e.target.id==='palq'&&pal){pal.q=e.target.value;pal.sel=0;drawPal()}if(e.target.id==='m_e')updatePreview();if(e.target.id&&e.target.id.startsWith('bk_')){clearTimeout(bkT);bkT=setTimeout(bulkPreview,150)}});
 document.addEventListener('change',e=>{if(e.target.id&&e.target.id.startsWith('bk_'))bulkPreview()});
 document.addEventListener('change',e=>{
   const c=e.target.dataset.c;
