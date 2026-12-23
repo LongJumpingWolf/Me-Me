@@ -34,7 +34,7 @@ const state=()=>({seq:10,subjects:[{id:'local',name:'General',color:'#000'}],tas
 {
  const S=state();S.tasks=[{...task,title:'A different local task'}];
  const incoming={...backup,tasks:[{...task,title:'Imported conflicting ticket'}]};
- const api=make(S,clone,uid,ymd),r=api.importBackup(incoming);
+ const api=make(S,clone,uid,ymd,()=> '2026-01-01'),r=api.importBackup(incoming);
  assert(r.tasksAdded===1&&r.remapped===1&&S.tasks[1].id!=='t1','remaps conflicting ticket IDs without overwriting');
 }
 console.log('IMPORT RULE TESTS PASS');
