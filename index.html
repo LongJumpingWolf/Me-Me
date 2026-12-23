@@ -1074,7 +1074,7 @@ function importBackup(d){
   const semantic=new Set(S.tasks.map(t=>[String(t.title||'').trim().toLowerCase(),t.subject||'',t.due||'',t.tier||'flex'].join('|')));
   const used=new Set(S.tasks.map(t=>t.id));
   for(const raw of d.tasks){
-    const t=clone(raw),mappedSubject=subjectIds.get(t.subject)||S.subjects[0].id;
+    const t={id:raw.id,title:raw.title,subject:raw.subject,tier:'flex',status:'queue',est:30,logged:0,due:null,created:today(),postponed:0,notes:'',skip:null,lastWorked:null,steps:[],repeat:null,sessions:[],...clone(raw)},mappedSubject=subjectIds.get(t.subject)||S.subjects[0].id;
     const key=[String(t.title).trim().toLowerCase(),mappedSubject,t.due||'',t.tier||'flex'].join('|');
     if(semantic.has(key)){tasksSkipped++;continue}
     if(used.has(t.id)){t.id=uid();remapped++}
