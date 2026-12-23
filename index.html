@@ -1035,27 +1035,50 @@ function importDateOK(v){
   const d=new Date(v+'T00:00:00');return !Number.isNaN(+d)&&ymd(d)===v;
 }
 function validateBackup(d){
-  if(!d||typeof d!=='object'||Array.isArray(d)||!Array.isArray(d.tasks)||!Array.isArray(d.subjects)||!d.log||typeof d.log!=='object'||Array.isArray(d.log))throw new Error('This is not a complete Me&Me backup.');
-  if(d.tasks.length>10000||d.subjects.length>200||Object.keys(d.log).length>5000)throw new Error('This backup exceeds the supported import limits.');
-  const ids=new Set();
+  const fail=msg=>{throw new Error(msg)};
+  const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+  const str=x=>typeof x==='string'&&x.trim().length>0;
+  const num=x=>typeof x==='number'&&Number.isFinite(x);
+  const nullableDate=x=>x===null||x===undefined||importDateOK(x);
+  if(!obj(d)||d.v!==2||!Array.isArray(d.tasks)||!Array.isArray(d.subjects)||!obj(d.log)||!obj(d.settings))
+    fail('Unsupported file. Import a Me&Me backup JSON exported from the app (format version 2).');
+  if(d.tasks.length>10000||d.subjects.length>200||Object.keys(d.log).length>5000)
+    fail('This backup exceeds the supported import limits.');
+  const subjectIds=new Set();
   for(const x of d.subjects){
-    if(!x||typeof x!=='object'||typeof x.id!=='string'||!x.id||typeof x.name!=='string'||!x.name.trim())throw new Error('A subject is missing a valid ID or name.');
-    if(ids.has('s:'+x.id))throw new Error('The backup contains duplicate subject IDs.');ids.add('s:'+x.id);
+    if(!obj(x)||!str(x.id)||!str(x.name)||!str(x.color))fail('Invalid subject record. Each subject needs an ID, name and colour.');
+    if(subjectIds.has(x.id))fail('The backup contains duplicate subject IDs.');
+    subjectIds.add(x.id);
   }
   const taskIds=new Set();
   for(const t of d.tasks){
-    if(!t||typeof t!=='object'||typeof t.id!=='string'||!t.id||typeof t.title!=='string'||!t.title.trim())throw new Error('A ticket is missing a valid ID or title.');
-    if(taskIds.has(t.id))throw new Error('The backup contains duplicate ticket IDs.');taskIds.add(t.id);
-    if(!Number.isFinite(+t.est)||+t.est<0||!Number.isFinite(+t.logged)||+t.logged<0)throw new Error('A ticket has an invalid effort or logged-time value.');
-    if(!['must','deadline','flex'].includes(t.tier||'flex'))throw new Error('A ticket has an unsupported priority.');
-    if(!['queue','doing','waiting','done'].includes(t.status||'queue'))throw new Error('A ticket has an unsupported status.');
-    if(!importDateOK(t.due)||!importDateOK(t.created)||!importDateOK(t.doneAt)||!importDateOK(t.start))throw new Error('A ticket contains an invalid date.');
-    if(t.steps!=null&&!Array.isArray(t.steps))throw new Error('A ticket checklist is invalid.');
-    if(t.sessions!=null&&!Array.isArray(t.sessions))throw new Error('A ticket time log is invalid.');
+    if(!obj(t)||!str(t.id)||!str(t.title)||!str(t.subject))fail('Invalid ticket record. Each ticket needs an ID, title and subject.');
+    if(taskIds.has(t.id))fail('The backup contains duplicate ticket IDs.');
+    taskIds.add(t.id);
+    if(!subjectIds.has(t.subject))fail('A ticket refers to a subject that is missing from this backup.');
+    if(!num(t.no)||!Number.isInteger(t.no)||!num(t.est)||t.est<0||!num(t.logged)||t.logged<0||
+       !num(t.postponed)||t.postponed<0||!['must','deadline','flex'].includes(t.tier)||
+       !['queue','doing','waiting','done'].includes(t.status))fail('A ticket has invalid number, effort, status or priority fields.');
+    if(!nullableDate(t.due)||!importDateOK(t.created)||!nullableDate(t.doneAt)||!nullableDate(t.start)||
+       !nullableDate(t.skip)||!nullableDate(t.lastWorked))fail('A ticket contains an invalid date.');
+    if(typeof t.notes!=='string'||!Array.isArray(t.steps)||!Array.isArray(t.sessions)||
+       !(t.repeat===null||t.repeat===undefined||obj(t.repeat)))fail('A ticket is missing required checklist, notes, repeat or session fields.');
+    for(const st of t.steps)if(!obj(st)||!str(st.id)||!str(st.text)||typeof st.done!=='boolean')fail('A ticket contains an invalid checklist item.');
+    if(t.repeat!==null&&t.repeat!==undefined&&(!Number.isInteger(t.repeat.n)||t.repeat.n<1||!['day','week','month'].includes(t.repeat.unit)))
+      fail('A ticket contains an invalid repeat schedule.');
+    for(const x of t.sessions)if(!obj(x)||!importDateOK(x.d)||!num(x.m)||x.m<0)fail('A ticket contains an invalid time-log entry.');
   }
+  const settingKeys=['name','dayStart','dayEnd','capacity','breakMin','remind','notify','theme'];
+  for(const k of settingKeys)if(!Object.prototype.hasOwnProperty.call(d.settings,k))fail('The backup settings section is incomplete.');
+  if(typeof d.settings.name!=='string'||typeof d.settings.dayStart!=='string'||typeof d.settings.dayEnd!=='string'||
+     !num(d.settings.capacity)||!num(d.settings.breakMin)||typeof d.settings.remind!=='string'||
+     typeof d.settings.notify!=='boolean'||!['system','dark','light'].includes(d.settings.theme))
+    fail('The backup settings section has an invalid value.');
   for(const [day,l] of Object.entries(d.log)){
-    if(!importDateOK(day)||!l||typeof l!=='object'||!Number.isFinite(+(l.min||0))||+(l.min||0)<0)throw new Error('The history contains an invalid day or time value.');
-    if(l.bySubject!=null&&(typeof l.bySubject!=='object'||Array.isArray(l.bySubject)))throw new Error('The subject history is invalid.');
+    if(!importDateOK(day)||!obj(l)||!num(l.min)||l.min<0||!num(l.done)||l.done<0||!obj(l.bySubject))
+      fail('History records must contain a valid date, minutes, completed count and subject totals.');
+    for(const [sid,min] of Object.entries(l.bySubject))
+      if(!subjectIds.has(sid)||!num(min)||min<0)fail('A history record contains an invalid subject total.');
   }
   return true;
 }
