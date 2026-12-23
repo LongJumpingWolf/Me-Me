@@ -514,8 +514,8 @@ main>*{max-width:1080px;margin-inline:auto}
   .seg button{height:40px}
 }
 
-/* ---------- 15. Phones ---------- */
-@media (max-width:600px){
+/* ---------- 15. Unified mobile-first layout across phone, tablet and desktop ---------- */
+@media (min-width:0px){
   :root{--gut:16px}
   body{padding-bottom:env(safe-area-inset-bottom)}
   .app{display:block;min-height:100dvh}
