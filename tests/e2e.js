@@ -25,7 +25,7 @@ let bad=0;const t=(n,c,d)=>{console.log((c?'ok   ':'FAIL ')+n+(d!==undefined&&d!
     await ev("view='today';render()");
     t('the plan never ends on a break band',await ev("(()=>{const l=document.querySelector('.plan>li:last-child');return !!l&&!l.classList.contains('brk')})()"));
     t('plan rows are clipped to the card corners',await ev("(()=>{const p=document.querySelector('.plan'),cs=getComputedStyle(p);return cs.overflow==='hidden'&&parseFloat(cs.borderBottomLeftRadius)>0})()"));
-    t('no plan row extends past the card edge',await ev("(()=>{const c=document.querySelector('.plan').closest('.card').getBoundingClientRect();return [...document.querySelectorAll('.plan>li')].every(r=>{const b=r.getBoundingClientRect();return b.left>=c.left-1&&b.right<=c.right+1&&b.bottom<=c.bottom+1})})()"));
+    t('no plan row extends past the card edge',await ev("(()=>{const c=document.querySelector('.plan').closest('.card').getBoundingClientRect();return [...document.querySelector('.plan').children].every(r=>{const b=r.getBoundingClientRect();return b.left>=c.left-1&&b.right<=c.right+1&&b.bottom<=c.bottom+1})})()"));
 
     /* ---- every view renders cleanly at desktop and phone width ---- */
     for(const [w,h,m] of [[1280,800,false],[390,844,true],[360,740,true]]){
@@ -106,7 +106,7 @@ let bad=0;const t=(n,c,d)=>{console.log((c?'ok   ':'FAIL ')+n+(d!==undefined&&d!
     t('Today shows a capacity readout and a 28-segment LED meter',await ev("document.querySelectorAll('.pan .read b').length>0&&document.querySelectorAll('.pan .led:not(.mini):not(.row) i').length===28"));
     t('the capacity readout matches the plan',await ev("document.querySelector('.pan .read b').textContent===hmm(buildPlan().planned)"));
     t('the day bar has one block per planned ticket',await ev("document.querySelectorAll('.dbar b').length===buildPlan().items.length"));
-    t('every plan row carries its ticket id',await ev("[...document.querySelectorAll('.pr:not(.fin) .mt .id')].length===buildPlan().items.length"));
+    t('every plan row carries its ticket id',await ev("[...document.querySelectorAll('.pr:not(.fin):not(.cut) .mt .id')].length===buildPlan().items.length"));
     await ev("view='board';render()");
     t('every board day shows a load meter',await ev("document.querySelectorAll('.day-col .led.mini').length===7"));
     await ev("view='upcoming';render()");

@@ -94,6 +94,11 @@ let bad=0;const t=(n,c,d)=>{console.log((c?'ok   ':'FAIL ')+n+(d!==undefined&&d!
     /* ---- deadline lead time spreads work from its start, and survives a move ---- */
     t('deadline slice is divided from its start date',await ev(`(()=>{S.tasks=[];const k=addTask({title:'D',tier:'deadline',est:300,due:addDays(today(),10),start:addDays(today(),7),lead:3});const r=projectDay(addDays(today(),7));return r.min===75})()`));
     t('moving a deadline ticket keeps its lead',await ev(`(()=>{const k=S.tasks[0];k.due=addDays(today(),20);shiftStart(k);return k.start===addDays(today(),17)})()`));
+    /* ---- Today never hides tickets that do not fit: they are listed, and tickets due today come first ---- */
+    await ev(`(()=>{S.tasks=[];S.day.blockedUntil=1440;addTask({title:'Other',tier:'flex',est:30,created:'2020-01-01'});addTask({title:'DueToday',tier:'flex',est:20,due:today(),created:'2030-01-01'});view='today';render()})()`);
+    t('tickets due today are cut last-in-line, first in the list',await ev(`buildPlan().cut[0].title==='DueToday'`));
+    t('Today lists what did not fit, with actions',await ev(`(()=>{const h=document.querySelector('main').innerHTML;return /Didn’t fit today/.test(h)&&/Scheduled today/.test(h)&&!/Nothing to schedule/.test(h)&&document.querySelectorAll('.pr.cut [data-a=post]').length===2})()`));
+    await ev(`S.day.blockedUntil=0`);
     /* ---- fingerprints do not depend on key order ---- */
     t('sync fingerprint ignores key order and u',await ev(`fpItem({a:1,b:{y:1,x:2},u:5})===fpItem({u:9,b:{x:2,y:1},a:1})`));
 
