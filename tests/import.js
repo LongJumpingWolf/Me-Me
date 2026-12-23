@@ -5,7 +5,7 @@ const start=html.indexOf('function importDateOK(v){');
 const end=html.indexOf('function exportData(){',start);
 if(start<0||end<0)throw new Error('Import functions not found');
 const source=html.slice(start,end);
-const make=new Function('S','clone','uid','ymd',source+';return {validateBackup,importBackup};');
+const make=new Function('S','clone','uid','ymd','today',source+';return {validateBackup,importBackup};');
 const assert=(ok,msg)=>{if(!ok)throw new Error(msg);console.log('ok   '+msg)};
 const clone=x=>JSON.parse(JSON.stringify(x));
 let next=0;const uid=()=> 'new'+(++next);
@@ -15,7 +15,7 @@ const task={id:'t1',no:1,title:'Cell injury',subject:'bio',tier:'flex',status:'q
 const backup={v:2,seq:2,subjects:[subject],tasks:[task],log:{'2026-01-01':{min:30,done:0,bySubject:{bio:30}}}};
 const state=()=>({seq:10,subjects:[{id:'local',name:'General',color:'#000'}],tasks:[],log:{},settings:{theme:'dark'},demo:false});
 {
- const api=make(state(),clone,uid,ymd);
+ const api=make(state(),clone,uid,ymd,()=> '2026-01-01');
  assert(api.validateBackup(backup),'accepts a valid Me&Me backup');
  for(const bad of [{tasks:[]},{...backup,tasks:[{...task,id:''}]},{...backup,tasks:[task,task]},{...backup,log:{bad:{min:4}}}]){
    let threw=false;try{api.validateBackup(bad)}catch(_){threw=true}
@@ -23,7 +23,7 @@ const state=()=>({seq:10,subjects:[{id:'local',name:'General',color:'#000'}],tas
  }
 }
 {
- const S=state(),api=make(S,clone,uid,ymd),r=api.importBackup(backup);
+ const S=state(),api=make(S,clone,uid,ymd,()=> '2026-01-01'),r=api.importBackup(backup);
  assert(r.tasksAdded===1&&S.tasks.length===1,'imports new tickets');
  assert(r.subjectsAdded===1&&S.subjects.length===2,'adds missing subjects');
  assert(r.historyAdded===1&&S.log['2026-01-01'].min===30,'imports missing history days');
