@@ -11,13 +11,14 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 let next=0;const uid=()=> 'new'+(++next);
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const subject={id:'bio',name:'Biology',color:'#00b894'};
-const task={id:'t1',no:1,title:'Cell injury',subject:'bio',tier:'flex',status:'queue',est:60,logged:0,due:null,created:'2026-01-01',steps:[],sessions:[]};
-const backup={v:2,seq:2,subjects:[subject],tasks:[task],log:{'2026-01-01':{min:30,done:0,bySubject:{bio:30}}}};
+const task={id:'t1',no:1,title:'Cell injury',subject:'bio',tier:'flex',status:'queue',est:60,logged:0,due:null,created:'2026-01-01',postponed:0,notes:'',skip:null,lastWorked:null,steps:[],repeat:null,sessions:[]};
+const settings={name:'',dayStart:'09:00',dayEnd:'22:00',capacity:360,breakMin:10,remind:'20:00',notify:false,theme:'system'};
+const backup={v:2,seq:2,settings,subjects:[subject],tasks:[task],log:{'2026-01-01':{min:30,done:0,bySubject:{bio:30}}}};
 const state=()=>({seq:10,subjects:[{id:'local',name:'General',color:'#000'}],tasks:[],log:{},settings:{theme:'dark'},demo:false});
 {
  const api=make(state(),clone,uid,ymd,()=> '2026-01-01');
  assert(api.validateBackup(backup),'accepts a valid Me&Me backup');
- for(const bad of [{tasks:[]},{...backup,tasks:[{...task,id:''}]},{...backup,tasks:[task,task]},{...backup,log:{bad:{min:4}}}]){
+ for(const bad of [{tasks:[]},{...backup,v:99},{...backup,tasks:[{...task,id:''}]},{...backup,tasks:[task,task]},{...backup,log:{bad:{min:4}}},{...backup,tasks:[{...task,subject:'missing'}]}]){
    let threw=false;try{api.validateBackup(bad)}catch(_){threw=true}
    assert(threw,'rejects malformed backup before import');
  }
