@@ -358,10 +358,17 @@ const line=()=>LINES[(new Date().getDate()+new Date().getMonth())%LINES.length];
 /* ===================== floating layers ===================== */
 function popover(anchor,html){
   const p=$('#pop');p.innerHTML=html;p.style.left='0px';p.style.top='-9999px';p.classList.add('on');
-  const r=anchor.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
+  const r=anchor.getBoundingClientRect(),w=p.offsetWidth;
+  const nav=$('.rail'),nr=nav?nav.getBoundingClientRect():null;
+  const navCoversBottom=innerWidth<=600&&nr&&getComputedStyle(nav).position==='fixed';
+  const safeBottom=navCoversBottom?nr.top-10:innerHeight-8;
+  const maxH=Math.max(120,safeBottom-16);
+  p.style.maxHeight=maxH+'px';p.style.overflowY='auto';
+  const h=p.offsetHeight;
   let x=r.left+r.width/2-w/2,y=r.bottom+8;
   x=Math.max(8,Math.min(x,innerWidth-w-8));
-  if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);
+  if(y+h>safeBottom)y=r.top-h-8;
+  y=Math.max(8,Math.min(y,safeBottom-Math.min(h,maxH)-8));
   p.style.left=x+'px';p.style.top=y+'px';p.dataset.open='1';
   document.querySelectorAll('[aria-expanded=true]').forEach(e=>e.setAttribute('aria-expanded','false'));
   if(anchor.classList.contains('i'))anchor.setAttribute('aria-expanded','true');
