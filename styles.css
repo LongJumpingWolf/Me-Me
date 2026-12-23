@@ -140,10 +140,15 @@ input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:.9}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--lime);box-shadow:0 0 0 3px var(--glow)}
 input[type=checkbox]{width:16px;height:16px;padding:0;accent-color:var(--lime)}
 input[type=time],input[type=number],input[type=date]{font-family:var(--mono);font-size:13px}
+/* native pickers (iOS/Safari) ignore width and centre their text: make them behave like every other field */
+input[type=time],input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;text-align:left;line-height:normal}
+input[type=time]::-webkit-date-and-time-value,input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.2em}
+input[type=time]::-webkit-calendar-picker-indicator,input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto}
 
 .fld{margin-bottom:var(--s4)}
 .fld>label{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s3)}
+.row2>*{min-width:0}
 .chk{display:flex;align-items:center;gap:var(--s2);font-size:var(--fs-md);cursor:pointer}
 .chk input{flex:none}
 

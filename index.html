@@ -859,7 +859,7 @@ function openBulk(){
     <div class="fld"><label>Tickets, one per line${I('Each line becomes one ticket on every day below. Add | and a time to set its length: Anatomy revision | 45, or Practice MCQs | 1h30.','Schedule many')}</label><textarea id="bk_t" rows="4" placeholder="Anatomy revision | 45&#10;Practice MCQs | 1h30"></textarea></div>
     <div class="row2">
       <div class="fld"><label>Subject</label><select id="bk_s">${S.subjects.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div>
-      <div class="fld"><label>Default effort, minutes</label><input id="bk_e" type="number" min="5" step="5" value="30"></div>
+      <div class="fld"><label>Minutes each</label><input id="bk_e" type="number" min="5" step="5" value="30"></div>
     </div>
     <div class="fld"><label>Priority</label><div class="seg">${Object.entries(TIER).map(([k,v])=>`<button data-a="bktier" data-v="${k}" class="${k===bkTier?'on':''}">${v}</button>`).join('')}</div></div>
     <div class="fld" id="bk_leadw" hidden><label>Appears on the plan</label><select id="bk_lead">${[[0,'On its day'],[1,'1 day before'],[3,'3 days before'],[7,'A week before'],[14,'Two weeks before']].map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
