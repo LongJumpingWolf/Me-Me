@@ -1026,6 +1026,89 @@ async function loadLiveShare(token){
     $('#root').innerHTML=vShared({...d.payload,updatedAt:d.updated_at});
   }catch(e){$('#root').innerHTML='<div class="app" style="grid-template-columns:1fr"><main><div class="card wrap" style="margin-top:40px"><div class="empty"><b>Could not load live progress</b>Check the connection and try again.</div></div></main></div>'}
 }
+/* ===================== safe backup import =====================
+   Import is merge-only: it never replaces current settings, day state, or existing
+   records. Conflicting IDs are remapped; semantic duplicates are skipped. */
+function importDateOK(v){
+  if(v==null||v==='')return true;
+  if(typeof v!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return false;
+  const d=new Date(v+'T00:00:00');return !Number.isNaN(+d)&&ymd(d)===v;
+}
+function validateBackup(d){
+  if(!d||typeof d!=='object'||Array.isArray(d)||!Array.isArray(d.tasks)||!Array.isArray(d.subjects)||!d.log||typeof d.log!=='object'||Array.isArray(d.log))throw new Error('This is not a complete Me&Me backup.');
+  if(d.tasks.length>10000||d.subjects.length>200||Object.keys(d.log).length>5000)throw new Error('This backup exceeds the supported import limits.');
+  const ids=new Set();
+  for(const x of d.subjects){
+    if(!x||typeof x!=='object'||typeof x.id!=='string'||!x.id||typeof x.name!=='string'||!x.name.trim())throw new Error('A subject is missing a valid ID or name.');
+    if(ids.has('s:'+x.id))throw new Error('The backup contains duplicate subject IDs.');ids.add('s:'+x.id);
+  }
+  const taskIds=new Set();
+  for(const t of d.tasks){
+    if(!t||typeof t!=='object'||typeof t.id!=='string'||!t.id||typeof t.title!=='string'||!t.title.trim())throw new Error('A ticket is missing a valid ID or title.');
+    if(taskIds.has(t.id))throw new Error('The backup contains duplicate ticket IDs.');taskIds.add(t.id);
+    if(!Number.isFinite(+t.est)||+t.est<0||!Number.isFinite(+t.logged)||+t.logged<0)throw new Error('A ticket has an invalid effort or logged-time value.');
+    if(!['must','deadline','flex'].includes(t.tier||'flex'))throw new Error('A ticket has an unsupported priority.');
+    if(!['queue','doing','waiting','done'].includes(t.status||'queue'))throw new Error('A ticket has an unsupported status.');
+    if(!importDateOK(t.due)||!importDateOK(t.created)||!importDateOK(t.doneAt)||!importDateOK(t.start))throw new Error('A ticket contains an invalid date.');
+    if(t.steps!=null&&!Array.isArray(t.steps))throw new Error('A ticket checklist is invalid.');
+    if(t.sessions!=null&&!Array.isArray(t.sessions))throw new Error('A ticket time log is invalid.');
+  }
+  for(const [day,l] of Object.entries(d.log)){
+    if(!importDateOK(day)||!l||typeof l!=='object'||!Number.isFinite(+(l.min||0))||+(l.min||0)<0)throw new Error('The history contains an invalid day or time value.');
+    if(l.bySubject!=null&&(typeof l.bySubject!=='object'||Array.isArray(l.bySubject)))throw new Error('The subject history is invalid.');
+  }
+  return true;
+}
+function importBackup(d){
+  validateBackup(d);
+  const existingSubjects=new Map(S.subjects.map(x=>[x.name.trim().toLowerCase(),x.id]));
+  const subjectIds=new Map();
+  let subjectsAdded=0,tasksAdded=0,tasksSkipped=0,historyAdded=0,remapped=0;
+  for(const x of d.subjects){
+    const key=x.name.trim().toLowerCase(),match=existingSubjects.get(key);
+    if(match){subjectIds.set(x.id,match);continue}
+    let id=x.id;
+    if(S.subjects.some(y=>y.id===id))id=uid();
+    const sub={...clone(x),id};S.subjects.push(sub);subjectIds.set(x.id,id);existingSubjects.set(key,id);subjectsAdded++;
+  }
+  const semantic=new Set(S.tasks.map(t=>[String(t.title||'').trim().toLowerCase(),t.subject||'',t.due||'',t.tier||'flex'].join('|')));
+  const used=new Set(S.tasks.map(t=>t.id));
+  for(const raw of d.tasks){
+    const t=clone(raw),mappedSubject=subjectIds.get(t.subject)||S.subjects[0].id;
+    const key=[String(t.title).trim().toLowerCase(),mappedSubject,t.due||'',t.tier||'flex'].join('|');
+    if(semantic.has(key)){tasksSkipped++;continue}
+    if(used.has(t.id)){t.id=uid();remapped++}
+    used.add(t.id);t.subject=mappedSubject;t.no=S.seq++;t.demo=false;
+    t.steps=Array.isArray(t.steps)?t.steps:[];t.sessions=Array.isArray(t.sessions)?t.sessions:[];
+    S.tasks.push(t);semantic.add(key);tasksAdded++;
+  }
+  for(const [day,raw] of Object.entries(d.log)){
+    if(Object.prototype.hasOwnProperty.call(S.log,day)){continue}
+    const l=clone(raw),by={};
+    for(const [sid,min] of Object.entries(l.bySubject||{}))by[subjectIds.get(sid)||sid]=Math.max(0,+min||0);
+    S.log[day]={...l,bySubject:by};historyAdded++;
+  }
+  S.seq=Math.max(S.seq,+d.seq||0);
+  if(tasksAdded||subjectsAdded||historyAdded)S.demo=false;
+  return{tasksAdded,tasksSkipped,subjectsAdded,historyAdded,remapped};
+}
+async function handleBackupFile(file){
+  if(!file)return;
+  try{
+    if(file.size>20*1024*1024)throw new Error('Backup is larger than the 20 MB import limit.');
+    const d=JSON.parse(await file.text());
+    validateBackup(d);
+    const preview={tasks:d.tasks.length,subjects:d.subjects.length,days:Object.keys(d.log).length};
+    const ok=confirm('Import preview\\n\\n'+preview.tasks+' tickets · '+preview.subjects+' subjects · '+preview.days+' history days\\n\\nMe&Me will MERGE this backup into your current data. Existing tickets and history will not be overwritten. Duplicate tickets will be skipped. Current settings will be kept.\\n\\nContinue?');
+    if(!ok)return;
+    snap('Imported a backup');
+    const result=importBackup(d);
+    if(!result.tasksAdded&&!result.subjectsAdded&&!result.historyAdded){UNDO.pop();return toast('Nothing new to import. Existing data was left unchanged.')}
+    stampInit();save();applyTheme();render();
+    toast('Imported '+pl(result.tasksAdded,'ticket')+', '+pl(result.subjectsAdded,'subject')+' and '+pl(result.historyAdded,'history day')+'. '+result.tasksSkipped+' duplicate tickets skipped.',{label:'Undo',a:'undo'});
+  }catch(e){toast(e&&e.message?e.message:'Could not read this backup.')}
+  finally{const input=$('#file');if(input)input.value=''}
+}
 function exportData(){S.lastBackup=today();save();
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
   a.download=`meandme-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Backup downloaded.')}
@@ -1435,11 +1518,7 @@ document.addEventListener('change',e=>{
   const c=e.target.dataset.c;
   if(c==='fs'){filt.subj=e.target.value;render()}
   if(c==='ft'){filt.tier=e.target.value;render()}
-  if(e.target.id==='file'){const f=e.target.files[0];if(!f)return;
-    f.text().then(x=>{try{const d=JSON.parse(x);if(!d||!Array.isArray(d.tasks))throw 0;
-      snap('Imported a backup');S=d;migrate();rollover();save();applyTheme();render();
-      toast('Backup restored.',{label:'Undo',a:'undo'})}
-      catch(_){toast('That file is not a Me&Me backup.')}})}
+  if(e.target.id==='file'){handleBackupFile(e.target.files[0])}
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Tab'&&$('#modal').classList.contains('on')){
