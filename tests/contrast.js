@@ -1,6 +1,6 @@
 // WCAG contrast checks for every text/background pair the design system defines, in both themes.
 const fs=require('fs'),path=require('path');
-const css=fs.readFileSync(path.join(__dirname,'..','styles.css'),'utf8');
+const css=fs.readFileSync(path.join(__dirname,'..','styles.css'),'utf8').replace(/\r\n/g,'\n');
 const grab=sel=>{const i=css.indexOf(sel);if(i<0)throw new Error('token block not found: '+sel);const j=css.indexOf('}',i);const o={};for(const m of css.slice(i,j).matchAll(/--([\w-]+):\s*([^;]+);/g))o[m[1]]=m[2].trim();return o};
 const themes={light:grab(':root{\n  color-scheme:light'),dark:grab(':root[data-theme=dark]{')};
 const lum=h=>{h=h.replace('#','');const[r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};

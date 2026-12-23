@@ -621,3 +621,38 @@ main>*{max-width:1080px;margin-inline:auto}
   .focus-actions .btn.pri{order:-1}
   .focus-task{padding:0 var(--s5)}
 }
+
+/* ---------- Desktop: the phone layout above must not stretch or left-pin the page ---------- */
+@media (min-width:861px){
+  :root{--gut:32px}
+  main{padding:0 var(--gut) calc(104px + env(safe-area-inset-bottom))}
+  /* header shares the same centred column as the cards below it */
+  .phd{margin-inline:auto;padding-top:var(--s6);gap:var(--s4)}
+  .phd h1{font-size:var(--fs-2xl)}
+  .phd .acts{width:auto;margin:0 0 0 auto;flex-wrap:nowrap}
+  .phd .acts .btn{flex:none;min-height:0;font-size:inherit}
+  .phd .acts select{flex:none;width:auto!important;height:34px!important}
+  .phd .acts select~.btn{flex:none}
+  /* board: a real seven-column week that fits the column */
+  .week-nav .week-range{order:0;flex:0 1 auto;margin:0 auto 0 var(--s2)}
+  .week-nav .btn{flex:none;min-height:0}
+  .week-nav .wl{display:inline}
+  .week-board{grid-auto-columns:minmax(200px,1fr);gap:var(--s2);margin-inline:auto;padding:0 0 var(--s3);scroll-padding-inline:0;scroll-snap-type:x proximity}
+  .loose-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .stats{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .stats .st:last-child:nth-child(odd){grid-column:auto}
+  .obs-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* dialogs are centred cards, not bottom sheets */
+  #modal{align-items:center;padding:var(--s5)}
+  .mbox{max-width:520px;max-height:88vh;border-radius:var(--r4);border-bottom:1px solid var(--line-2)}
+  #modal:not(.top) .mbox::before{display:none}
+}
+@media (min-width:861px){
+  /* tab bar: five tabs in a tidy centred group instead of spread across the screen */
+  .rail{padding-inline:max(4px,calc((100% - 760px)/2))}
+}
+@media (min-width:1400px){
+  /* wide enough for a full seven-day board without sideways scrolling */
+  main>*,.wrap{max-width:1280px}
+  .week-board{grid-auto-columns:minmax(150px,1fr)}
+}
