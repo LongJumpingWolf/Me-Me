@@ -1078,7 +1078,7 @@ function validateBackup(d){
     if(!importDateOK(day)||!obj(l)||!num(l.min)||l.min<0||!num(l.done)||l.done<0||!obj(l.bySubject))
       fail('History records must contain a valid date, minutes, completed count and subject totals.');
     for(const [sid,min] of Object.entries(l.bySubject))
-      if(!subjectIds.has(sid)||!num(min)||min<0)fail('A history record contains an invalid subject total.');
+      if(!str(sid)||!num(min)||min<0)fail('A history record contains an invalid subject total.');
   }
   return true;
 }
