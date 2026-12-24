@@ -1140,7 +1140,9 @@ async function handleBackupFile(file){
     snap('Imported a backup');
     const result=importBackup(d);
     if(!result.tasksAdded&&!result.subjectsAdded&&!result.historyAdded){UNDO.pop();return toast('Nothing new to import. Existing data was left unchanged.')}
-    stampInit();save();applyTheme();render();
+    // Keep the previous stamp baseline: save() must timestamp newly imported records
+    // and clear matching deletion tombstones before the next sync merge.
+    save();applyTheme();render();
     toast('Imported '+pl(result.tasksAdded,'ticket')+', '+pl(result.subjectsAdded,'subject')+' and '+pl(result.historyAdded,'history day')+'. '+result.tasksSkipped+' duplicate tickets skipped.',{label:'Undo',a:'undo'});
   }catch(e){toast(e&&e.message?e.message:'Could not read this backup.')}
   finally{const input=$('#file');if(input)input.value=''}
