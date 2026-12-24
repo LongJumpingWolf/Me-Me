@@ -43,4 +43,13 @@ const state=()=>({seq:10,subjects:[{id:'local',name:'General',color:'#000'}],tas
  const api=make(S,clone,uid,ymd,()=> '2026-01-01'),r=api.importBackup(incoming);
  assert(r.tasksAdded===1&&r.remapped===1&&S.tasks[1].id!=='t1','remaps conflicting ticket IDs without overwriting');
 }
+{
+ const S=state();S.gone={bio:Date.now(),t1:Date.now()};
+ const incoming={...backup,subjects:[subject],tasks:[task]};
+ const api=make(S,clone,uid,ymd,()=> '2026-01-01'),r=api.importBackup(incoming);
+ const importedSubject=S.subjects.find(x=>x.name==='Biology');
+ const importedTask=S.tasks.find(x=>x.title==='Cell injury');
+ assert(r.subjectsAdded===1&&importedSubject.id!=='bio','remaps an imported subject whose ID has a deletion tombstone');
+ assert(importedTask&&importedTask.id!=='t1'&&importedTask.subject===importedSubject.id,'remaps tombstoned task IDs and keeps their imported subject link');
+}
 console.log('IMPORT RULE TESTS PASS');
